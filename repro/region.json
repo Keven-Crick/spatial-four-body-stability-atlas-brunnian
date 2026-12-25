@@ -1,0 +1,161 @@
+{
+ "program": "region",
+ "script_sha256": "adb4f0993108d525a1294e49d1e2593ea7a2f6c417c9c07e709bb3a4a0953196",
+ "isa": "x86_64",
+ "inputs": {
+  "curve": "244295257043b6d8b20b02e3fd73b0ddf73ced993232c21b0180c76f209d2c86",
+  "region": "da505f31fcdef0acf7f3e004fb64f66254173fe89813501c5501f3ac25e1fe73",
+  "statement": "fe598ad9182fe46dad22da3e1234d78e7739bc98a25be3a24bc065a283414486",
+  "longer": "2dd65bd705e354fc7f7404ef7af45d53456e30cc60f31730349e44d848b7a1c5",
+  "second": "94c9d3d126d991890e7439b753c3f6309470b60f479f6a46768acb91a58f09b3",
+  "recheck": "8f9879262eb166bd15462742be006f59572ca7330272e7940554ed19491f7e2c"
+ },
+ "priority": "",
+ "position": {
+  "main": [
+   "124999999978777563/125000000000000000000000",
+   "3000000000073272039/1000000000000000000000000"
+  ],
+  "second": [
+   "499978319788895343/500000000000000000000000",
+   "1500021680165046621/500000000000000000000000"
+  ],
+  "deviation_main": "1.7e-16",
+  "deviation_second": "4.3e-11"
+ },
+ "upper_bound_of_c": {
+  "s0": "0.006634466",
+  "s1": "0.006602343",
+  "s2": "0.006511592",
+  "s3": "0.006314813",
+  "s4": "0.006158369",
+  "s5": "0.006096580"
+ },
+ "controls": [
+  {
+   "control": "moved_region",
+   "damage": "region moved by 10^-7 in n",
+   "program": "region.py",
+   "reason": "distance from Gamma"
+  },
+  {
+   "control": "bent_region",
+   "damage": "a term of size 10^-9 in s_1^3 added to n on the middle line",
+   "program": "region.py",
+   "reason": "distance from Gamma"
+  },
+  {
+   "control": "slanted_region",
+   "damage": "s_2 changes delta as well",
+   "program": "region.py",
+   "reason": "the region is not vertical"
+  },
+  {
+   "control": "other_strip",
+   "damage": "strip s1 in place of s0",
+   "program": "region.py",
+   "reason": "delta of the region is not on the strip"
+  },
+  {
+   "control": "curve_comes_back",
+   "damage": "strip s0 once more in place of s5",
+   "program": "region.py",
+   "reason": "another strip comes back to delta of the region"
+  },
+  {
+   "control": "folded_strip",
+   "damage": "a term in s_1^2 added to delta on s0 that turns its slope around near s_1 = -1",
+   "program": "region.py",
+   "reason": "delta is not monotone on the strip"
+  },
+  {
+   "control": "other_masses",
+   "damage": "total mass of the moons raised by 10^-9",
+   "program": "region.py",
+   "reason": "total mass of the moons"
+  },
+  {
+   "control": "other_star",
+   "damage": "star 10^4",
+   "program": "region.py",
+   "reason": "star"
+  },
+  {
+   "control": "changing_star",
+   "damage": "star 1000 s_1 along the region",
+   "program": "region.py",
+   "reason": "star"
+  },
+  {
+   "control": "moved_region",
+   "damage": "region moved by 10^-7 in n",
+   "program": "recheck_region.py",
+   "reason": "distance from Gamma"
+  },
+  {
+   "control": "bent_region",
+   "damage": "a term of size 10^-9 in s_1^3 added to n on the middle line",
+   "program": "recheck_region.py",
+   "reason": "distance from Gamma"
+  },
+  {
+   "control": "slanted_region",
+   "damage": "s_2 changes delta as well",
+   "program": "recheck_region.py",
+   "reason": "the region is not vertical"
+  },
+  {
+   "control": "other_strip",
+   "damage": "strip s1 in place of s0",
+   "program": "recheck_region.py",
+   "reason": "delta of the region is not on the strip"
+  },
+  {
+   "control": "curve_comes_back",
+   "damage": "strip s0 once more in place of s5",
+   "program": "recheck_region.py",
+   "reason": "another strip comes back to delta of the region"
+  },
+  {
+   "control": "folded_strip",
+   "damage": "a term in s_1^2 added to delta on s0 that turns its slope around near s_1 = -1",
+   "program": "recheck_region.py",
+   "reason": "delta is not monotone on the strip"
+  },
+  {
+   "control": "other_masses",
+   "damage": "total mass of the moons raised by 10^-9",
+   "program": "recheck_region.py",
+   "reason": "total mass of the moons"
+  },
+  {
+   "control": "other_star",
+   "damage": "star 10^4",
+   "program": "recheck_region.py",
+   "reason": "star"
+  },
+  {
+   "control": "changing_star",
+   "damage": "star 1000 s_1 along the region",
+   "program": "recheck_region.py",
+   "reason": "star"
+  },
+  {
+   "control": "slope_without_bound",
+   "damage": "synthetic strip and region: delta rises everywhere, but the bound of its slope on the short interval is negative",
+   "program": "region.py",
+   "reason": "slope of delta on the short interval"
+  },
+  {
+   "control": "doubled_coefficient",
+   "damage": "all third-order terms of s0 doubled",
+   "program": "region.py",
+   "reason": "coefficient above 0.01"
+  }
+ ],
+ "verdict": "PASS",
+ "reason": null,
+ "status": "COMPLETE",
+ "complete": true,
+ "seconds": 14.6
+}

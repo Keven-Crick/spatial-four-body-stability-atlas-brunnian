@@ -1,0 +1,27 @@
+{
+  "title": "A Certified Stability Phase Diagram, Lyapunov-Unstable Resonance Curve, and Non-Borromean Brunnian Periodic Orbit in the Spatial Four-Body Problem",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "version": "1.0.0",
+  "description": "Version 1.0.0. A computer-assisted stability phase diagram for spatial relative periodic orbits of a Newtonian four-body planet-two-moons-star system (planet mass 1, star mass M in {1000, 10^4}, moons m_{1,2} = 10^-4 (1 +/- delta), plus three unequal-total-mass M = 10^4 singular-twist orbits with m_2 = 10^-4 and m_1 in [2.13, 2.59] x 10^-4), strictly separating (a) linear stability with Krein signatures, (b) positive-measure real-analytic KAM tori (Poeschel, arXiv:0908.2234, Theorem A) and finite-time Birkhoff confinement, and (c) infinite-time Lyapunov stability. Establishes six certified results: (1) a real-analytic curve Gamma of Borromean (L6a4) orbits at M = 1000 satisfying 2 theta_5 = theta_6 mod 2 pi across six analytic strips from equal moons (n* = 0.77990042516198279553..., curvature a in [-0.004365110949134100, -0.004365102768586084]) through an interior maximum delta_max in [0.222721053515, 0.222721057608] to delta = 0.190913..., n = 0.778998..., linearly stable yet Lyapunov unstable on its energy-momentum level (|c| in [0.005972, 0.006635]), independently confirmed at two orbits by a separate 384-bit interval verifier written from the equations alone; (2) Kolmogorov 7-tori in the 14-dimensional reduced phase space at eight singular-twist (det B = 0) orbits (three at M = 1000, five at M = 10^4); (3) a certified coherent order-5 resonance theta_1 + 2 theta_3 + theta_4 = theta_6 mod 2 pi with vanishing directional twist k^T B k = 0 near (delta, n) = (0.722191, 0.782323) (stability open); (4) five unequal-moon period-multiplying branching curves (q in {9, 17, 19}) without reversing symmetry and two continuous delta-intervals of linearly stable nine-turn (18 pi) orbits (at n = 0.7795, |delta| <= 0.001, contraction <= 2.5e-3; and at n = 0.7796, |delta| <= 0.00015 with three disjoint tubes linked as L6a4); (5) a 133-record exact-rational atlas across five connected slices (25 two-program junctions, downward-rounded isoenergetic KAM coverage >= 98.98%) and a positive-area KAM box (area ~ 2.00e-8) proved within [10^-6 - e, 3e-6 + e] in n of Gamma (e = 10^-14 main, e = 10^-10 second program); and (6) a linearly stable one-turn periodic orbit at M = 1000, n = 0.7800884837802147, |delta| <= 10^-14 whose tracks form the closed 3-braid w^3, a non-Borromean Brunnian link of determinant 1296 (versus 16 for L6a4), coexisting with L6a4 at delta = 0 (linear stability only, single verifier). All C++ interval verifiers ran on x86_64 (single instruction set); every final statement was independently re-derived in exact rational arithmetic by two code-independent programs with exhaustive fail-closed negative controls, while undecided Ruessmann second-order twist (M3) and floating-point continuations are explicitly separated. Builds on Poeschel (arXiv:0908.2234), Cushman-Dullin-Hanssmann-Schmidt (arXiv:0708.3919), Markeev (1968), Alfriend (1970), Cabral-Meyer (1999), dos Santos-Mansilla-Vidal (2010), Dullin-Ivanov (2005), Dullin-Worthington (arXiv:1309.1280), Meyer (1970), Weinstein (1973), Moser (1958, 1976), Chen-Chen-Liang-Yuille (arXiv:2612.37210v1), Zepeda-Ramirez-Alvarez-Ramirez (arXiv:2608.11494), and companion Zenodo works doi:10.5281/zenodo.25540154 (Concept doi:10.5281/zenodo.25540153) and doi:10.5281/zenodo.25496914 (Concept doi:10.5281/zenodo.25496913).",
+  "creators": [
+    {
+      "name": "Crick, Keven",
+      "affiliation": "Independent Researcher",
+      "orcid": "0009-0005-1705-5205"
+    }
+  ],
+  "keywords": [
+    "four-body problem",
+    "Borromean rings",
+    "Brunnian link",
+    "Lyapunov instability",
+    "KAM tori",
+    "Kolmogorov condition",
+    "Birkhoff twist",
+    "period-multiplying bifurcation",
+    "computer-assisted proof",
+    "celestial mechanics"
+  ],
+  "license": "apache-2.0"
+}

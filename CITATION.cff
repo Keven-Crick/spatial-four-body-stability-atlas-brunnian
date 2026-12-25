@@ -1,0 +1,158 @@
+cff-version: 1.2.0
+message: "If you use this manuscript or its certified phase diagram, please cite it as below and cite Pöschel (arXiv:0908.2234), Cushman et al. (arXiv:0708.3919), Markeev (1968), and Chen et al. (arXiv:2612.37210v1)."
+type: software
+title: "A Certified Stability Phase Diagram, Lyapunov-Unstable Resonance Curve, and Non-Borromean Brunnian Periodic Orbit in the Spatial Four-Body Problem"
+version: 1.0.0
+doi: "10.5281/zenodo.25632104"
+date-released: "2026-12-25"
+license: Apache-2.0
+authors:
+  - family-names: "Crick"
+    given-names: "Keven"
+    email: "kevencrick@icloud.com"
+    orcid: "https://orcid.org/0009-0005-1705-5205"
+    affiliation: "Independent Researcher"
+keywords:
+  - "four-body problem"
+  - "Borromean rings"
+  - "Brunnian link"
+  - "Lyapunov instability"
+  - "KAM tori"
+  - "Kolmogorov condition"
+  - "Birkhoff twist"
+  - "period-multiplying bifurcation"
+  - "computer-assisted proof"
+references:
+  - type: article
+    title: "A Lecture on the Classical KAM Theorem"
+    authors:
+      - family-names: "Pöschel"
+        given-names: "Jürgen"
+    identifiers:
+      - type: other
+        value: "arXiv:0908.2234"
+    year: 2009
+  - type: article
+    title: "The 1:±2 Resonance"
+    authors:
+      - family-names: "Cushman"
+        given-names: "Richard H."
+      - family-names: "Dullin"
+        given-names: "Holger R."
+      - family-names: "Hanßmann"
+        given-names: "Heinz"
+      - family-names: "Schmidt"
+        given-names: "Sebastian"
+    identifiers:
+      - type: other
+        value: "arXiv:0708.3919"
+    year: 2007
+  - type: article
+    title: "Stability of a Canonical System with Two Degrees of Freedom in the Presence of Resonance"
+    authors:
+      - family-names: "Markeev"
+        given-names: "A. P."
+    doi: "10.1016/0021-8928(68)90108-1"
+    year: 1968
+  - type: article
+    title: "The Stability of the Triangular Lagrangian Points for Commensurability of Order Two"
+    authors:
+      - family-names: "Alfriend"
+        given-names: "K. T."
+    doi: "10.1007/BF01231140"
+    year: 1970
+  - type: article
+    title: "Stability of Equilibria and Fixed Points of Conservative Systems"
+    authors:
+      - family-names: "Cabral"
+        given-names: "Hildeberto E."
+      - family-names: "Meyer"
+        given-names: "Kenneth R."
+    doi: "10.1088/0951-7715/12/5/309"
+    year: 1999
+  - type: article
+    title: "Stability of Equilibrium Solutions of Autonomous and Periodic Hamiltonian Systems with n-Degrees of Freedom in the Case of Single Resonance"
+    authors:
+      - family-names: "dos Santos"
+        given-names: "F."
+      - family-names: "Mansilla"
+        given-names: "José E."
+      - family-names: "Vidal"
+        given-names: "C."
+    doi: "10.1007/s10884-010-9176-z"
+    year: 2010
+  - type: article
+    title: "Vanishing Twist in the Hamiltonian Hopf Bifurcation"
+    authors:
+      - family-names: "Dullin"
+        given-names: "Holger R."
+      - family-names: "Ivanov"
+        given-names: "Alexey V."
+    doi: "10.1016/j.physd.2005.07.019"
+    year: 2005
+  - type: article
+    title: "The Vanishing Twist in the Restricted Three-Body Problem"
+    authors:
+      - family-names: "Dullin"
+        given-names: "Holger R."
+      - family-names: "Worthington"
+        given-names: "Joachim"
+    identifiers:
+      - type: other
+        value: "arXiv:1309.1280"
+    year: 2013
+  - type: article
+    title: "Generic Bifurcation of Periodic Points"
+    authors:
+      - family-names: "Meyer"
+        given-names: "Kenneth R."
+    doi: "10.1090/S0002-9947-1970-0259289-X"
+    year: 1970
+  - type: article
+    title: "Linear and KAM Stability of Spatial Three-Body Orbits, and Their Continuation to Unequal Masses"
+    authors:
+      - family-names: "Chen"
+        given-names: "Yixiong"
+      - family-names: "Chen"
+        given-names: "Yixian"
+      - family-names: "Liang"
+        given-names: "Kangkai"
+      - family-names: "Yuille"
+        given-names: "Alan"
+    identifiers:
+      - type: other
+        value: "arXiv:2612.37210v1"
+    year: 2026
+  - type: article
+    title: "Nonlinear Stability, Resonances, and Singular Reduction in the Unequal-Mass Equilateral Restricted Four-Body Problem"
+    authors:
+      - family-names: "Zepeda-Ramírez"
+        given-names: "J. Alejandro"
+      - family-names: "Álvarez-Ramírez"
+        given-names: "Martha"
+    identifiers:
+      - type: other
+        value: "arXiv:2608.11494"
+    year: 2026
+  - type: software
+    title: "The Mathematics of Linked Gravitational Orbits: Computer-Assisted Existence, Spectral Stability, Continuum Borromean Limits, and Formal Mass-Simplex Laws"
+    authors:
+      - family-names: "Crick"
+        given-names: "Keven"
+    doi: "10.5281/zenodo.25540154"
+    identifiers:
+      - type: doi
+        value: "10.5281/zenodo.25540153"
+        description: "Concept DOI"
+    year: 2026
+  - type: software
+    title: "Interval-Certified 3D Spatial Gravitational Links and Borromean Rings under Pure Newtonian Gravity with Calibrated Floquet Stability Audits"
+    authors:
+      - family-names: "Crick"
+        given-names: "Keven"
+    doi: "10.5281/zenodo.25496914"
+    identifiers:
+      - type: doi
+        value: "10.5281/zenodo.25496913"
+        description: "Concept DOI"
+    year: 2026

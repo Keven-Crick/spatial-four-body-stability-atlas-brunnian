@@ -1,0 +1,919 @@
+\documentclass[10pt,letterpaper]{article}
+
+\usepackage[margin=0.95in,headheight=14pt,headsep=10pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{float}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{patterns}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{xurl}
+\usepackage[
+  hidelinks,
+  pdftitle={A Certified Stability Phase Diagram, Lyapunov-Unstable Resonance Curve, and Non-Borromean Brunnian Periodic Orbit in the Spatial Four-Body Problem},
+  pdfauthor={Keven Crick},
+  pdfsubject={Celestial mechanics, Hamiltonian dynamical systems, computer-assisted proofs, KAM theory, Brunnian links},
+  pdfkeywords={four-body problem, Borromean rings, Brunnian link, Lyapunov instability, KAM tori, Kolmogorov condition, Birkhoff twist, period-multiplying bifurcation, computer-assisted proof}
+]{hyperref}
+
+% Layout hygiene: prevent overfull boxes, orphaned floats past References, and wide bib gaps
+\emergencystretch=3em
+\setlength{\parskip}{0pt}
+\raggedbottom
+\makeatletter
+\def\fps@table{htbp}
+\def\fps@figure{htbp}
+\makeatother
+\renewcommand{\topfraction}{0.88}
+\renewcommand{\bottomfraction}{0.75}
+\renewcommand{\textfraction}{0.10}
+\renewcommand{\floatpagefraction}{0.80}
+\setlength{\bibsep}{3pt plus 0.5pt}
+
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+\titleformat{\section}{\large\bfseries}{\thesection}{0.6em}{}
+\titlespacing*{\section}{0pt}{14pt plus 2pt minus 2pt}{6pt plus 1pt}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.5em}{}
+\titlespacing*{\subsection}{0pt}{10pt plus 1.5pt minus 1pt}{4pt plus 0.5pt}
+\captionsetup{font=small,labelfont=bf,skip=5pt}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\textit{Certified stability phase diagram and Brunnian orbits in the spatial four-body problem}}
+\fancyhead[R]{\footnotesize Version 1.0.0 --- December 2026}
+\fancyfoot[C]{\footnotesize\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\newcommand{\KevenAuthorName}{Keven Crick}
+\newcommand{\KevenAuthorAffiliation}{Independent Researcher}
+\newcommand{\KevenAuthorEmail}{kevencrick@icloud.com}
+\newcommand{\KevenAuthorORCID}{0009-0005-1705-5205}
+\newcommand{\KevenAuthorBlock}{%
+  {\large \KevenAuthorName\par}%
+  \vspace{3pt}%
+  {\small \KevenAuthorAffiliation \quad\textperiodcentered\quad
+   \href{mailto:\KevenAuthorEmail}{\KevenAuthorEmail} \quad\textperiodcentered\quad
+   ORCID \href{https://orcid.org/\KevenAuthorORCID}{\KevenAuthorORCID}\par}%
+}
+
+\providecommand{\doi}[1]{}
+\renewcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\code}[1]{\nolinkurl{#1}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\eps}{\varepsilon}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\sgn}{sgn}
+\DeclareMathOperator{\SL}{SL}
+\DeclareMathOperator{\Hess}{Hess}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\impart}{Im}
+\DeclareMathOperator{\repart}{Re}
+
+\begin{document}
+
+\thispagestyle{plain}
+\begin{center}
+{\LARGE\bfseries A Certified Stability Phase Diagram, Lyapunov-Unstable Resonance Curve, and Non-Borromean Brunnian Periodic Orbit in the Spatial Four-Body Problem\par}
+\vspace{10pt}
+\KevenAuthorBlock
+\vspace{3pt}
+{\small Version 1.0.0 \quad\textperiodcentered\quad December 25, 2026 \quad\textperiodcentered\quad DOI \doi{10.5281/zenodo.25632104} \quad\textperiodcentered\quad Concept DOI \doi{10.5281/zenodo.25632103}\par}
+\end{center}
+\vspace{4pt}
+
+\begin{abstract}
+\noindent
+We establish a computer-assisted stability phase diagram for spatial relative periodic orbits of a Newtonian four-body planet--two-moons--star system (planet mass $1$, star mass $M \in \{1000, 10^4\}$, moons $m_{1,2} = 10^{-4}(1\pm\delta)$, plus three unequal-total-mass $M=10^4$ orbits with $m_2=10^{-4}$, $m_1\in[2.13,2.59]\times 10^{-4}$) over orbital frequency $n$ and moon asymmetry $\delta$. Three stability levels are strictly separated throughout: \textbf{(a)}~linear stability with Krein signs, \textbf{(b)}~positive-measure real-analytic KAM tori and finite-time Birkhoff confinement, and \textbf{(c)}~infinite-time Lyapunov stability. Six certified theorems are proved. (1)~For $M=1000$, a real-analytic curve $\Gamma$ of Borromean ($L6a4$) orbits satisfying $2\theta_5 = \theta_6 \pmod{2\pi}$ starts at $\delta=0$ ($n^* = 0.77990042516198279553\dots$, curvature $a \approx -0.0043651$), rises to $\delta_{\max} \in [0.222721053515, 0.222721057608]$, turns back, and is certified across six strips to $\delta = 0.190913\dots$, $n = 0.778998\dots$; every orbit on $\Gamma$ is linearly stable yet Lyapunov unstable on its energy-momentum level ($\abs{c}\in[0.005972, 0.006635]$), independently confirmed at two orbits by a separate $384$-bit verifier built from the equations alone. (2)~At eight singular-twist ($\det B = 0$) orbits ($3$ at $M=1000$, $5$ at $M=10^4$), Kolmogorov's $7\times 7$ condition holds narrowly ($\cos\angle(u,v)\sim 10^{-8}\text{--}10^{-7}$), giving positive-measure invariant $7$-tori in the $14$-dimensional reduced phase space via P\"oschel's Theorem~A. (3)~Near $(\delta,n)\approx(0.722191, 0.782323)$, a coherent order-$5$ resonance $\theta_1+2\theta_3+\theta_4=\theta_6$ occurs with $k^\top B k = 0$ (stability open). (4)~Five unequal-moon period-multiplying branching curves ($q\in\{9,17,19\}$) are certified without reversing symmetry, alongside two $\delta$-intervals of linearly stable nine-turn ($18\pi$) orbits, one with $L6a4$-linked tubes. (5)~A $133$-record exact-rational atlas certifies five connected slices ($25$ two-program junctions, $\ge 98.98\%$ \code{green-I} coverage) and a positive-area KAM box lying within $[10^{-6}-e, 3\times 10^{-6}+e]$ in $n$ of $\Gamma$ ($e=10^{-14}$ main, $e=10^{-10}$ second program). (6)~At $n=0.7800884837802147$, $\abs{\delta}\le 10^{-14}$, a linearly stable one-turn orbit realizes the closed $3$-braid $w^3$, a non-Borromean Brunnian link of determinant $1296$ (versus $16$ for $L6a4$), coexisting with $L6a4$ at $\delta=0$. All C++ verifiers ran on \code{x86\_64} (single ISA); every final statement was re-derived by two code-independent exact-rational programs with exhaustive fail-closed controls, while undecided \code{M3} and floating-point continuations are kept explicitly separate.
+\end{abstract}
+
+\section{Introduction and Main Results}\label{sec:intro}
+
+In Hamiltonian mechanics with more than two degrees of freedom, spectral (linear) stability of an elliptic periodic orbit does not imply nonlinear stability for all time. When two normal modes carry opposite Krein signatures and enter an exact low-order resonance, cubic normal-form terms can drive trajectories out of arbitrarily small neighborhoods even while every Floquet multiplier lies strictly on the unit circle~\cite{Markeev1968,Alfriend1970,CabralMeyer1999,dosSantos2010}. Conversely, away from low-order resonances, nondegeneracy of the Birkhoff twist matrix guarantees positive-measure Cantor families of real-analytic invariant KAM tori~\cite{Poeschel2009} together with polynomial finite-time confinement~\cite{Moser1958,Glimm1964,Bryuno1967,CarcamoDiaz2021}, yet in dimension above two those tori do not separate an energy hypersurface, leaving infinite-time Lyapunov stability open. Understanding how these regimes coexist in concrete spatial $N$-body problems---especially for orbits with nontrivial three-dimensional linking---requires rigorous computer-assisted proofs that track existence, Floquet multipliers, Krein signs, fourth-order normal forms, and topological link invariants simultaneously across continuous parameter domains.
+
+Previous certified studies of linked Newtonian orbits established that equal-mass inertial Borromean ($L6a4$) choreographies exist across $N=6,\dots,30$ bodies but are spectrally unstable~\cite{Crick2026GravitationalLinks,Crick2026LinkedOrbits,Crick2026ConfocalUnlinks}, and that pairwise-unlinked confocal Kepler ellipses can never realize the Borromean rings~\cite{Crick2026ConfocalUnlinks}. Moving to a hierarchical four-body planet--two-moons--star configuration in a rotating frame breaks out of the equal-mass instability barrier: with a planet of mass $1$, two small moons of mass near $10^{-4}$, and a distant star of mass $M \in \{1000, 10^4\}$, genuine multi-body interaction sustains linearly stable spatial relative periodic orbits whose three planet-and-moon tracks form the Borromean link $L6a4$ in co-orbital rotating axes. The present paper develops a unified, machine-checkable stability phase diagram over the two-parameter plane $(n, \delta)$, where $2\pi/n$ is the frame rotation per orbital period and $\delta = (m_1 - m_2)/(m_1 + m_2)$ is the moon mass asymmetry, and certifies an explicit linearly stable periodic orbit in a second family whose tracks realize a distinct non-Borromean Brunnian link.
+
+\subsection{Strict Separation of Stability Levels}
+Every result in this paper explicitly distinguishes three mathematical levels for a relative periodic orbit of the reduced spatial four-body problem:
+\begin{enumerate}[label=\textbf{(\alph*)},leftmargin=2.2em,itemsep=2pt]
+\item \textbf{Linear (spectral) stability:} all six reduced Floquet multiplier pairs $e^{\pm i\theta_j}$ ($j=1,\dots,6$) are simple, lie strictly on the unit circle, and avoid $\pm 1$, with certified Krein signatures $\kappa_j \in \{-1, +1\}$.
+\item \textbf{Invariant KAM tori and finite-time bounds:} either positive-measure real-analytic invariant $6$-tori on the orbit's own level of energy and angular momentum (isoenergetic twist $\det B \neq 0$, label \code{green-I}), or positive-measure invariant $7$-tori in every neighborhood in the $14$-dimensional reduced phase space at fixed angular momentum with energy free (Kolmogorov condition $\det\Hess H \neq 0$, label \code{green-K}), together with finite-time Birkhoff confinement of at least $c r^{-3}$ returns at initial distance $r$ (\code{cyan-f}).
+\item \textbf{Lyapunov stability for infinite time:} whether every neighborhood of the orbit on its energy-momentum level contains a positively invariant sub-neighborhood. Level~\textbf{(c)} is \textbf{refuted} on the certified resonance curve $\Gamma$ and remains \textbf{open} everywhere else in our diagram.
+\end{enumerate}
+
+\subsection{Summary of Certified Results}
+Unless stated otherwise, masses are normalized to planet mass $m_0 = 1$, moons $m_1 = 10^{-4}(1+\delta)$ and $m_2 = 10^{-4}(1-\delta)$ (total moon mass $2\times 10^{-4}$), and star mass $M = 1000$ or $M = 10^4$, under pure Newtonian point-mass gravity. The sole mass exception occurs in Theorem~\ref{thm:main-kolm} for three of the five $M=10^4$ singular-twist orbits, where $m_2 = 10^{-4}$ is fixed and $m_1 \in [2.13, 2.59]\times 10^{-4}$ varies linearly with $n$. Table~\ref{tab:contributions} classifies the contribution badge and compounding leverage of each certified component.
+
+\begin{theorem}[Lyapunov-unstable resonance curve $\Gamma$]\label{thm:main-gamma}
+For $M = 1000$, there exists a connected, embedded real-analytic curve $\Gamma$ in the $(n,\delta)$ plane of relative periodic orbits satisfying $2\theta_5 = \theta_6 \pmod{2\pi}$ exactly, certified across six joined analytic strips \code{s0}--\code{s5}. It starts at equal moons ($\delta = 0$, $n^* \in [0.779900425161982795531408,\allowbreak 0.779900425161982795532695]$) with quadratic expansion $n(\delta) = n^* + a\delta^2 + O(\delta^4)$, $a \in [-0.004365110949134100,\allowbreak -0.004365102768586084]$, rises to an interior maximum $\delta_{\max} \in [0.222721053515,\allowbreak 0.222721057608]$ at $n \in [0.7793840033,\allowbreak 0.7793843452]$ (moon mass ratio $1.573:1$), turns back, and reaches $\delta = 0.190913407720807\dots$, $n = 0.778998853630880\dots$, where $\theta_1/(2\pi) < 10^{-3}$. Every orbit on $\Gamma$ is unique in an explicit tube, collision-free, linked as the Borromean rings $L6a4$ in axes of rate $1/n - 1$, linearly stable with Krein signs $(-,-,-,-,-,+)$, free of any other order-$\le 3$ resonance involving mode~$5$ or~$6$, has cubic resonant coefficient $\abs{c} \in [0.005972, 0.006635]$, and is \textbf{Lyapunov unstable} on its own level of energy and angular momentum. By the symmetry $\delta \mapsto -\delta$, $\Gamma$ extends analytically to negative $\delta$. Existence, linear stability, exact resonance, and Lyapunov instability at two orbits ($\delta=0$ and $\delta = 125345022783717/\allowbreak 562949953421312$) are independently confirmed by a second interval verifier written from the equations of motion alone (without testing the link).
+\end{theorem}
+
+\begin{theorem}[Kolmogorov invariant $7$-tori at singular twist]\label{thm:main-kolm}
+At three certified orbits for $M=1000$ (equal moons) and five certified orbits for $M=10^4$ (two with $m_1+m_2 = 2\times 10^{-4}$ at $n=0.781$, and three with $m_2 = 10^{-4}$, $m_1 \in [2.13, 2.59]\times 10^{-4}$ along $n = 0.7835 + (m_1/10^{-4}-1)/3000$), the $L6a4$ orbit is linearly stable with no order-$\le 4$ resonance and $\det B = 0$, yet Kolmogorov's $7\times 7$ condition $\det\Hess H \neq 0$ holds. Consequently, by P\"oschel's Theorem~A~\cite{Poeschel2009}, every neighborhood of each orbit in the $14$-dimensional reduced phase space (angular momentum fixed, energy free) contains a positive-measure set of real-analytic invariant $7$-tori with Diophantine frequencies. No positive-measure claim is made on the single energy hypersurface of the orbit itself.
+\end{theorem}
+
+\begin{theorem}[Coherent order-$5$ resonance without twist]\label{thm:main-m5}
+For $M=1000$, in the certified parameter rectangle $\delta \in [0.72218352, 0.72219853]$, $n \in [0.78232304546593, 0.78232304787976]$, there exists a linearly stable $L6a4$ orbit satisfying the coherent order-$5$ resonance $\theta_1 + 2\theta_3 + \theta_4 - \theta_6 \equiv 0 \pmod{2\pi}$ ($k_j\kappa_j < 0$ for every active mode), no resonance of order at most~$4$, and vanishing directional twist $\beta_k = k^\top B k = 0$. Because fourth-order normal-form terms do not arrest amplitude growth along $I = r k$, this orbit is a certified candidate for higher-order Lyapunov instability; whether it is unstable depends on the order-$5$ resonant coefficient, which is not computed here.
+\end{theorem}
+
+\begin{theorem}[Unequal-moon period-multiplying branching and nine-turn orbits]\label{thm:main-periods}
+For $M=1000$, along five certified real-analytic curves $n = n_c(\delta)$ of $L6a4$ orbits---$17\theta_4 = 4\pi$ for $\delta\in[0,0.04]$, and $9\theta_3 = 2\pi$, $9\theta_4 = 2\pi$, $19\theta_3 = 4\pi$, $19\theta_4 = 4\pi$ for $\delta\in[0,0.08]$---at least two distinct relative periodic orbits of exact minimal period $q$ returns branch off on one side of $n_c(\delta)$ (and none on the other) without invoking reversing symmetry. Moreover, for $n = 0.7795$, $\abs{\delta}\le 0.001$ (no link claimed) and for $n = 0.7796$, $\abs{\delta}\le 0.00015$ (three disjoint tubes linked as $L6a4$), there is for every $\delta$ a unique collision-free periodic orbit in an explicit tube, up to a shift of time and a rotation, of minimal period nine turns ($18\pi$) in axes of rate $1/n - 1$, linearly stable with all six Krein signs equal to $-1$.
+\end{theorem}
+
+\begin{theorem}[Certified $133$-record stability atlas and positive-area KAM box beside $\Gamma$]\label{thm:main-atlas}
+A machine-checkable atlas of $133$ exact-rational records certifies five connected one-parameter slices across $M=1000$ and $M=10^4$ ($25$ cell junctions proved by two independent programs, $\ge 98.98\%$ downward-rounded \code{green-I} isoenergetic KAM coverage on every slice, $38$ proved twist-zero or low-order resonance windows), the eight \code{green-K} singular-twist records, the curve $\Gamma$ (\code{s0}--\code{s4} in the atlas file, extended by \code{s5}), and a closed box \code{near\_gamma/0} of exact $(n,\delta)$-area $2251799813863/\allowbreak 112589990684262400000 \approx 2.00\times 10^{-8}$ over $\delta \in [0.0994999999989,\allowbreak 0.1094999999996]$ that is \code{green-I} at every point. For every point of \code{near\_gamma/0}, there exists at least one point of the certified curve $\Gamma$ (\code{s0}--\code{s5}) with the same $\delta$, and for every such point of $\Gamma$,
+\[
+10^{-6} - e \;\le\; n_{\mathrm{box}} - n_{\Gamma} \;\le\; 3\times 10^{-6} + e,
+\]
+with $e = 10^{-14}$ by the main exact-rational program and $e = 10^{-10}$ by the second program. Thus linearly stable Borromean orbits surrounded by positive-measure isoenergetic KAM tori coexist within $10^{-6} + 10^{-14}$ in $n$ of Lyapunov-unstable Borromean orbits at the exact same moon masses.
+\end{theorem}
+
+\begin{theorem}[Linearly stable non-Borromean Brunnian $w^3$ periodic orbit]\label{thm:main-second}
+For star mass $M=1000$, frequency $n = 0.7800884837802147$, and every $\abs{\delta} \le 10^{-14}$, there exists a unique collision-free periodic orbit in an explicit tube, up to a shift of time and a rotation, closing after one turn in axes of rate $1/n$ (least pairwise separation $> 0.261$). It is linearly stable with six simple elliptic multiplier pairs and Krein signs $(-,-,-,-,-,+)$. In axes of rate $1/n - 1$, the planet and moon tracks form a closed $3$-braid conjugate in $B_3$ to $w^3$, where
+\[
+w = \sigma_1 \sigma_2 \sigma_1^{-1} \sigma_2^{-1} \sigma_1 \sigma_2^{-1} \sigma_1^{-1} \sigma_2 \sigma_1 \sigma_2^{-1}.
+\]
+Its closure is a \textbf{Brunnian} link (every $2$-component sublink is trivial, all three together are linked) of determinant $1296 = 36^2$, hence topologically distinct from the Borromean link $L6a4$ (determinant $16$). Because an $L6a4$ orbit is certified at the same $n$ and $\delta=0$, two topologically distinct linearly stable Brunnian periodic orbits coexist at identical equal-moon parameters. Scope: linear stability (level~\textbf{(a)}) only, single $n$, single interval verifier, \code{x86\_64} single instruction set; no KAM or Lyapunov claim is made.
+\end{theorem}
+
+\begin{table}[htbp]
+\centering
+\caption{Contribution classification and compounding leverage across the six certified components of this work.}
+\label{tab:contributions}
+\small
+\begin{tabularx}{\textwidth}{P{3.3cm}P{3.3cm}Y}
+\toprule
+\textbf{Component} & \textbf{Badge} & \textbf{Scope and Compounding Leverage} \\
+\midrule
+Curve $\Gamma$ (\code{s0}--\code{s5}) & Original Discovery & First certified real-analytic curve of linearly stable, Lyapunov-unstable unequal-moon 4-body Borromean orbits; generalizes one equal-moon point to $\delta \in [0, 0.2227]$ and beyond the turn-back. \\
+Independent verifier at two orbits of $\Gamma$ & Independent Verification & Completely separate 384-bit integer-ball Taylor/Gronwall/NK/Gershgorin verifier written from equations alone; validates the main 152-bit cell verifier to $\le 4.8\times 10^{-13}$ turns. \\
+Kolmogorov tori at $8$ twist zeros (M1, M2) & Rediscovery + Extension & Classical Kolmogorov/P\"oschel criterion adapted via exact $u - \alpha B e_6$ Keplerian-clock subtraction to close $8$ singular-twist gaps across $M\in\{1000,10^4\}$. \\
+Order-$5$ twistless resonance (M5) & Original Discovery & Certified thin-cell witness of coherent $\theta_1+2\theta_3+\theta_4=\theta_6$ with $k^\top B k = 0$; sets up the next higher-order instability test. \\
+Period-$9,17,19$ curves \& $9$-turn intervals & Rediscovery + Extension & Symplectic branching without reversing symmetry (Meyer/Bridges--Furter framework) plus flow-free basis certifying $18\pi$ linearly stable unequal-moon orbits and $L6a4$-linked tubes. \\
+$133$-record atlas \& box beside $\Gamma$ & Original Discovery & Unified exact-rational phase diagram ($5$ slices, $25$ junctions) proving positive-area isoenergetic KAM coexistence at distance $10^{-6}$ from $\Gamma$. \\
+Non-Borromean Brunnian $w^3$ orbit & Original Discovery & Linearly stable spatial 4-body orbit with Brunnian $\det = 1296$ link coexisting with $L6a4$ at $\delta=0$; modular $B_3\to\SL(2,\Z)$ conjugacy certifier. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Related Work and Prior-Art Positioning}
+Our analytical framework builds on several classical and recent pillars, each cited explicitly for its exact role:
+\begin{itemize}[leftmargin=1.6em,itemsep=2pt]
+\item \textbf{KAM theory and twist singularities:} The sole KAM theorem invoked in our certified proofs is P\"oschel~\cite[Theorem~A]{Poeschel2009}. Cushman, Dullin, Han{\ss}mann, and Schmidt~\cite{Cushman2007} analyze the $1:\pm 2$ resonance for two-degree-of-freedom equilibria, including instability at exact resonance, unfolding, vanishing twist (Theorem~9), and persistence of Kolmogorov's condition near the equilibrium (Theorem~10); this provides the closest conceptual analogue to our curve $\Gamma$ and twist-zero results, though in an abstract $2$-DOF equilibrium setting without celestial mechanics or computer-assisted certificates. R\"ussmann's weaker nondegeneracy condition~\cite{Ruessmann2001} and the theorem of Eliasson, Fayad, and Krikorian~\cite[Theorem~1.4]{Eliasson2014} provide context for degenerate twist, with the crucial scope boundary that~\cite{Eliasson2014} applies to \emph{analytic elliptic equilibria} rather than periodic orbits and is therefore \emph{not} used as a proof step here. Vanishing twist near Hamiltonian folds and third-order resonances was analyzed generally by Moeckel~\cite{Moeckel1990}, Dullin, Meiss, and Sterling~\cite{DullinMeissSterling2000}, Dullin and Meiss~\cite{DullinMeiss2003}, Dullin and Ivanov~\cite{DullinIvanov2005}, and Dullin and Worthington~\cite{DullinWorthington2013} in the restricted three-body problem.
+\item \textbf{Resonant instability and finite-time stability:} Third-order resonant Lyapunov instability criteria are due to Markeev~\cite{Markeev1968}, Alfriend~\cite{Alfriend1970}, Cabral and Meyer~\cite{CabralMeyer1999}, and dos Santos, Mansilla, and Vidal~\cite{dosSantos2010}, with multi-resonance generalizations by Kunitsyn and Medvedev~\cite{Kunitsyn1977}, Khazin~\cite{Khazin1984}, and dos Santos and Vidal~\cite{dosSantosVidal2015}. Formal and finite-time Birkhoff stability bounds go back to Moser~\cite{Moser1958}, Glimm~\cite{Glimm1964}, and Bryuno~\cite{Bryuno1967}, with modern exponential estimates in C\'arcamo-D\'iaz, Palaci\'an, Vidal, and Yanguas~\cite{CarcamoDiaz2021}.
+\item \textbf{Period-multiplying bifurcations:} Generic period-multiplying branching of symplectic maps originates with Meyer~\cite{Meyer1970}, Weinstein~\cite{Weinstein1973}, Moser~\cite{Moser1976}, and equivariant/symplectic singularity theory in Bridges and Furter~\cite{BridgesFurter1993}. We include a self-contained Lyapunov--Schmidt generating-function proof tailored to our certificate hypotheses (Theorem~\ref{thm:branch}).
+\item \textbf{Contemporary certified $N$-body and four-body stability:} Chen, Chen, Liang, and Yuille~\cite{Chen2026} recently certified linear and KAM stability for $154$ spatial three-body orbits and continued linear stability to unequal masses (with twist certified at equal masses only; four bodies and $6\times 6$ twist matrices are not treated). Zepeda-Ram\'irez and \'Alvarez-Ram\'irez~\cite{ZepedaRamirez2026} study nonlinear stability and resonances of unequal-mass equilibria in the restricted four-body problem. Our companion Zenodo works~\cite{Crick2026GravitationalLinks,Crick2026LinkedOrbits,Crick2026ConfocalUnlinks} certify spatial equal-mass Borromean orbits (all spectrally unstable), continuum limits, mass-simplex laws, and the confocal Kepler unlink obstruction, directly motivating the hierarchical four-body rotating-frame family mapped here.
+\end{itemize}
+
+\section{Physical Model, Symplectic Reduction, and Cell Certification}\label{sec:model}
+
+\subsection{Reduced Four-Body Equations in Jacobi Coordinates}
+Consider four Newtonian point masses: body~$0$ (planet, mass $m_0 = 1$), bodies~$1$ and~$2$ (moons, masses $m_1, m_2 > 0$), and body~$3$ (star, mass $M > 0$). Rescaling time so that one orbital period is unity sets $G = 4\pi^2$. Define the three Jacobi relative position vectors
+\[
+r_0 = q_1 - q_0, \qquad
+r_1 = q_2 - \frac{q_0 + m_1 q_1}{1 + m_1}, \qquad
+r_2 = q_3 - \frac{q_0 + m_1 q_1 + m_2 q_2}{1 + m_1 + m_2},
+\]
+with corresponding exact reduced masses
+\[
+\mu_0 = \frac{m_1}{1 + m_1}, \qquad
+\mu_1 = \frac{(1 + m_1) m_2}{1 + m_1 + m_2}, \qquad
+\mu_2 = \frac{(1 + m_1 + m_2) M}{1 + m_1 + m_2 + M}.
+\]
+Let $U_a \in \R^3$ ($a\in\{0,1,2\}$) be the inertial velocity of $r_a$ expressed in Cartesian axes rotating about the $z$-axis at constant angular rate $\Omega = 2\pi / n$, and define $J(x,y,z) = (y,-x,0)$. Writing $q_i = \sum_{a=0}^2 \mathrm{pos}_{ia} r_a$ in center-of-mass coordinates, the six pairwise separation vectors $d_p = q_j - q_i = \sum_{a=0}^2 C_{pa} r_a$ ($p = (i,j)$) satisfy the exact Jacobi reduction identities $\sum_i m_i \mathrm{pos}_{ia} = 0$ and $\sum_i m_i \mathrm{pos}_{ia}\mathrm{pos}_{ib} = \mu_a \delta_{ab}$. Setting $K_{pa} = 4\pi^2 m_i m_j C_{pa} / \mu_a$ (computed algebraically without dividing by a moon mass so that the equations remain regular as $m_{1,2} \to 0$), the equations of motion take the form
+\begin{equation}\label{eq:eom}
+r_a' = U_a + \Omega J r_a, \qquad
+U_a' = -\sum_{p} K_{pa} \frac{d_p}{\abs{d_p}^3} + \Omega J U_a, \qquad a \in \{0,1,2\}.
+\end{equation}
+System~\eqref{eq:eom} is Hamiltonian for the Jacobi-like function $K = H - \Omega L_z$ with respect to the symplectic form $\omega = \sum_{a=0}^2 \mu_a\,dr_a \wedge dU_a$ (using the sign convention $\omega(X_f, y) = df(y)$), where $L = \sum_{a=0}^2 \mu_a (r_a \times U_a)$ is the total angular momentum.
+
+A relative periodic orbit of period~$1$ and rotation angle $2\pi/n$ is simply a closed solution $x(1) = x(0)$ of~\eqref{eq:eom} in $\R^{18}$. In the rotating axes, $L_x + i L_y$ rotates by $e^{-i\Omega}$ over one period, so every closed solution satisfies $(e^{-i\Omega} - 1)(L_x + i L_y) = 0$. Whenever $\Omega \notin 2\pi\Z$ (certified on every cell via the tilt pair below), $L_x = L_y = 0$ holds automatically without assuming any discrete symmetry. Provided $L_z \neq 0$ (certified via $\omega(X_{L_x}, X_{L_y}) \neq 0$), fixing $L = (0,0,L_z)$ and quotienting by rotations about the $z$-axis produces a real-analytic $14$-dimensional symplectic manifold (the \emph{reduced phase space}). Fixing also the energy $H = E$ yields a $12$-dimensional symplectic Poincar\'e return map $P$ around the orbit. In an elliptic regime, $DP(0)$ has six simple conjugate multiplier pairs $e^{\pm i\theta_j}$ ($0 < \theta_j < \pi$), with normalized complex coordinates $z_j$ and Krein signs $\kappa_j \in \{-1, +1\}$ such that the symplectic actions are $J_j = \kappa_j \abs{z_j}^2$. On our main Borromean family, $\kappa = (-,-,-,-,-,+)$ everywhere.
+
+\subsection{Evenness Symmetry in \texorpdfstring{$\delta$}{delta}}
+Although individual unequal-moon orbits ($m_1 \neq m_2$) possess no reversing symmetry, the two-parameter family retains an exact reflection symmetry in $\delta$. Relabeling moons~$1$ and~$2$ maps an orbit at $(n, \delta)$ to one at $(n, -\delta)$, while time reversal composed with $x$-axis reflection $(x,y,z) \mapsto (x,-y,-z)$ on positions (and opposite sign on velocities) leaves~\eqref{eq:eom} invariant. At $\delta = 0$ this composition fixes the main Borromean orbit; by local uniqueness in the certified tube it therefore maps the family at $(n,\delta)$ to $(n,-\delta)$ while conjugating $P(n,\delta)$ to $P(n,-\delta)^{-1}$ antisymplectically. Consequently, angles and Krein signs are even in $\delta$:
+\begin{equation}\label{eq:even-delta}
+\theta_j(n,-\delta) = \theta_j(n,\delta), \qquad R(n,-\delta) = R(n,\delta), \qquad R := 2\theta_5 - \theta_6.
+\end{equation}
+
+\subsection{Analytic Parameter Cells, Complex Transverse Bounds, and Two-Program Verification}
+To certify entire curves, slices, and two-dimensional regions at once, we map $[-1,1]^D$ ($D\in\{1,2\}$) into parameter space $(m_1, m_2, M, n)$ via exact rational polynomials in $s_1$ that are affine in $s_2$. On each axis, $L_d$ odd Chebyshev nodes are evaluated in $152$-bit fixed-point arithmetic using $N$ time slabs per period, with moving symplectic frames $F_k$ propagated along the slabs so that errors add rather than grow exponentially. Let $E(r)$ denote the closed Bernstein ellipse with foci $\pm 1$ and semi-axis sum $r > 1$.
+
+\begin{lemma}[Complex transverse Chebyshev interpolation and Cauchy derivative]\label{lem:interp}
+Let $f$ be analytic with $\abs{f}\le A$ on $E(\rho_1)\times E(\rho_2)$ ($\rho_d > 1$), and let $p$ be its degree-$<L_d$ Chebyshev interpolant. For every real $s_1 \in [-1,1]$ and every complex $s_2 \in E(r_c)$ with $1 < r_c < \rho_2$,
+\[
+\abs{f(s_1,s_2) - p(s_1,s_2)} \;\le\; (k_0 + \Lambda_0 k_1) A,
+\qquad
+k_d = 2\!\left[\frac{(r_d/\rho_d)^{L_d}}{1 - r_d/\rho_d} + \frac{r_d^{L_d-1}\rho_d^{-L_d}}{1 - \rho_d^{-1}}\right],
+\]
+where $r_0 = 1$, $r_1 = r_c$, and $\Lambda_0$ is the Lebesgue constant on $[-1,1]$ (bounded rigorously via the Ehlich--Zeller trigonometric estimate). In particular, if $\abs{f - p} \le \mathrm{err}$ on $[-1,1]\times E(r_c)$, then for all real $(s_1,s_2)\in[-1,1]^2$,
+\begin{equation}\label{eq:cauchy}
+\abs{\partial_{s_2}(f - p)(s_1,s_2)} \;\le\; \frac{\mathrm{err}}{d_c}, \qquad d_c := \frac{r_c + r_c^{-1}}{2} - 1,
+\end{equation}
+and at $s_2 = 0$, $\abs{\partial_{s_2}^2(f - p)(s_1,0)} \le 2\,\mathrm{err}/r_0'^2$ with $r_0' = (r_c - r_c^{-1})/2$.
+\end{lemma}
+
+\begin{proof}
+Expanding $f = \sum_{m\ge 0} a_m T_m$ along each variable gives $\abs{a_m} \le 2 A \rho^{-m}$ and $\abs{T_m(z)} \le r^m$ on $E(r)$. Because $T_m$ aliases at Chebyshev nodes to $\pm T_k$ or $0$ with $k < L$, summing the tail yields $k_d$; Bernstein's inequality bounds the polynomial action on $E(r_c)$, and $f - P_1 P_2 f = (f - P_1 f) + P_1(f - P_2 f)$ gives $D=2$. Since the closed disk of radius $d_c$ around any $s_2 \in [-1,1]$ lies in $E(r_c)$ (and the disk of radius $r_0'$ around $0$ lies in $E(r_c)$), Cauchy's integral estimates yield~\eqref{eq:cauchy} and the second-derivative bound.
+\end{proof}
+
+A crucial architectural choice separates \emph{cell certification} from \emph{statement derivation}:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+\item The C++ verifier (\code{gp45l\_cell.cpp}, adapted to \code{gp45l\_cell\_q.cpp} for $q>1$ turns) executes on \code{x86\_64}, certifies existence and uniqueness in an explicit tube via contraction in the moving symplectic frame, verifies the two dropped conservation equations ($K$ and $L_z$), isolates the six elliptic multiplier pairs and the tilt pair (proving $\sin\Omega \neq 0$, hence $L_x = L_y = 0$), bounds the Krein form within $1/16$ of $\pm 1/2$, extracts the $30$-letter closed braid word and certifies $L6a4$ isotopy ($1984$ moves), and exports all multipliers, cubic forms, and fourth-order normal-form inputs as exact dyadic Chebyshev polynomials with rigorous error bounds.
+\item Every mathematical statement (existence and transversality of $\Gamma$, Kolmogorov invertibility, M5 twist zero, N1 branching, N2 minimal period, all $133$ atlas records, $25$ slice junctions, and distance of \code{near\_gamma/0} from $\Gamma$) is then derived \emph{twice} in exact arbitrary-precision rational arithmetic (\code{Python} \code{Fraction}) by two completely separate programs sharing no code, pinned to all input hashes. The sole single-program exception is the upper bound $\abs{c} \le 0.006635$ on $\Gamma$ (which no stability theorem depends upon).
+\item To remove the single-verifier bottleneck on cell error bounds, a completely independent C++ interval verifier (\code{indie.cpp}) was written from a mathematical specification file alone---using $384$-bit integer ball arithmetic, $16$-chunk Taylor-defect Gronwall integration, bordered Newton--Kantorovich existence, Gershgorin spectral isolation, and direct potential third-derivative quadrature---and confirms two orbits on $\Gamma$ with exact-rational cross-comparison on both \code{x86\_64} and \code{aarch64}.
+\end{enumerate}
+
+\section{A Certified Curve of Linearly Stable, Lyapunov-Unstable Orbits}\label{sec:gamma}
+
+\subsection{Multi-Resonance Third-Order Cone Instability}
+At exact third-order resonance $2\theta_5 = \theta_6 \pmod{2\pi}$ on our family, $\kappa_5 = -1$ and $\kappa_6 = +1$, so $\kappa_5\kappa_6 = -1$. Along $\Gamma$, other low-order resonances among the remaining modes $1,\dots,4$ (such as $2\theta_1 = \theta_2$) can be crossed. We therefore require a multi-resonance cone theorem showing that third-order resonances disjoint from $\{a,b\}$ do not obstruct escape.
+
+\begin{theorem}[Multi-resonance third-order cone instability]\label{thm:cone}
+Let $P$ be a real-analytic symplectic map on a neighborhood of $0 \in \R^{12}$ with six simple elliptic multiplier pairs $e^{\pm i\theta_j}$ ($e^{\pm i\theta_j} \neq \pm 1$) and Krein signs $\kappa_j \in \{-1, +1\}$. Suppose $2\theta_a \equiv \theta_b \pmod{2\pi}$, $\kappa_a\kappa_b = -1$, the cubic normal-form coefficient $c$ of $z_a^2 \bar{z}_b$ is nonzero, and every other integer relation $k\cdot\theta \equiv 0 \pmod{2\pi}$ with $\norm{k}_1 = 3$ satisfies $k_a = k_b = 0$. Then $0$ is Lyapunov unstable.
+\end{theorem}
+
+\begin{proof}
+Because all multipliers are simple and distinct from $\pm 1$, no resonances of order~$1$ or~$2$ exist. Remove all nonresonant quadratic terms of $P$ by a real-analytic symplectic transformation, and rotate the phases of $z_a, z_b$ so that $c > 0$. Write $(z_a, z_b) = (a, b)$ and $z' \in \C^4$ for the other four modes; put $\rho^2 = \abs{a}^2 + \abs{b}^2$, $s = \norm{z'}$, and $r^2 = \rho^2 + s^2$. Since every other order-$3$ resonance involves $z'$ alone, the cubic normal form equals $c(a^2\bar{b} + \bar{a}^2 b)$ plus cubic monomials purely in $z'$. Defining $w = \mp\impart(a^2\bar{b})$ (sign chosen to match $\kappa_a = -\kappa_b$), one return of $P$ yields
+\[
+w \mapsto w + c\abs{a}^2(\abs{a}^2 + 4\abs{b}^2) + O(r^5), \qquad
+\rho \mapsto \rho + \frac{3 c w}{\rho} + O(r^3), \qquad
+s \mapsto s + O(s^2) + O(r^3).
+\]
+Set $q := w/\rho^3$ and $q_0 := 2/(3\sqrt{3}) = \max_{\abs{a}^2+\abs{b}^2=1}\abs{a}^2\abs{b}$. Fix $\eps \in (0,1)$ and define the escaping cone
+\[
+U_R := \bigl\{(a,b,z') : 0 < \rho \le R,\; s \le \rho^{3/2},\; q \ge (1-\eps)q_0\bigr\}.
+\]
+On $U_R$, for sufficiently small $R > 0$ one has $r \le 2\rho$ and $s^2 \le \rho^3$, so the remainder terms are $O(\rho^3)$ in $\rho$ and $s$, and $O(\rho^5)$ in $w$. Along the resonant two-mode subsystem, writing $x := \abs{a}^2/\rho^2 \in [0,1]$ yields $\Delta(w/\rho^3) = c\rho\bigl(\abs{a}^2(\abs{a}^2 + 4\abs{b}^2)/\rho^4 - 9q^2\bigr) + O(\rho^2)$. Because $q^2 \le \abs{a}^4\abs{b}^2/\rho^6 = x^2(1-x)$ and $x(4-3x) - 9x^2(1-x) = x(3x-2)^2 \ge 0$ vanishes on $(0,1]$ only at $x = 2/3$ (where $x(4-3x) = 4/3 = 9q_0^2 > 9(1-\eps)^2 q_0^2$), the strict inequality $\abs{a}^2(\abs{a}^2 + 4\abs{b}^2) > 9 q^2 \rho^4$ holds with a uniform positive margin on the boundary $q = (1-\eps)q_0$; hence $q$ cannot drop below $(1-\eps)q_0$ in one iterate, while $\rho$ increases by at least $2 c (1-\eps) q_0 \rho^2$. Consequently $\rho^{3/2}$ increases by at least $3 c (1-\eps) q_0 \rho^{5/2}$, dominating the $O(\rho^3)$ growth of $s$ for all sufficiently small $R$. Thus any trajectory starting in $U_R$ remains in $U_R$ until $\rho > R$, which must occur in finitely many iterates because $\rho_{k+1} - \rho_k \ge 2 c(1-\eps)q_0 \rho_k^2$. Since $U_R$ meets every neighborhood of $0$, the fixed point is Lyapunov unstable.
+\end{proof}
+
+\begin{remark}
+A third-order resonance mixing one of $\{a,b\}$ with $z'$ would introduce $O(\rho s)$ terms into $z'$, threatening the persistence of $s \le \rho^{3/2}$. Our certificates therefore verify that every open order-$\le 3$ relation on $\Gamma$ avoids modes~$5$ and~$6$. Note also that Theorem~\ref{thm:cone} yields no quantitative escape radius $R$ or escape time; on $\Gamma$, $\abs{c} \approx 6\times 10^{-3}$ whereas quartic normal-form coefficients reach $\sim 10^6$, so the certified asymptotic instability is mathematically strict without claiming a macroscopically rapid physical ejection.
+\end{remark}
+
+\subsection{Certified Strip Construction, Turning Point, and Extension to \texorpdfstring{\texttt{s5}}{s5}}
+Along $\Gamma$ for $M=1000$, the slope $dn/d\delta$ never equals $1/250$, so $\Gamma$ is parametrized as a graph over $u = n - \delta/250$ by six joined strips \code{s0}--\code{s5} of transverse half-width $\sim 10^{-17}$ and complex transverse ellipse $E(r_c)$ roughly $10^{12}$ times wider than the strip. Define $S = \impart(\lambda_5^2 \bar{\lambda}_6)$ and $C = \repart(\lambda_5^2 \bar{\lambda}_6)$ in terms of the analytic continuations $\lambda_j = c_j + i s_j$; for real parameters, $S = \sin R$ and $C = \cos R$. On exact-rational sub-boxes covering $s_1 \in [-1,1]$, both independent checkers establish
+\[
+S(s_1,-1) < 0, \qquad S(s_1,+1) > 0, \qquad \partial_{s_2} S(s_1,s_2) > 0, \qquad C(s_1,s_2) > 0
+\]
+for all $s_2 \in [-1,1]$, using~\eqref{eq:cauchy} for $\partial_{s_2} S$. By the implicit function theorem, $R=0\pmod{2\pi}$ defines a unique real-analytic curve $s_2 = z(s_1) \in (-1,1)$ on each strip. Neighboring strips share an exact rational end segment with identical transverse vector $h$; the uniqueness-box test certifies that both strips carry the same orbit (coordinate distances $1.5\times 10^{-28}$ to $3.6\times 10^{-26}$, uniqueness boxes $\ge 1.9\times 10^{-17}$), and monotonicity of the linear projection $\ell = n h_\delta - \delta h_n$ (which vanishes on $h$ and therefore depends only on the middle line) proves that the six arcs join into a single embedded real-analytic curve that never folds back over itself.
+
+\begin{table}[htbp]
+\centering
+\caption{Certified strip-by-strip data for the Lyapunov-unstable resonance curve $\Gamma$ ($M=1000$, $2\theta_5 = \theta_6 \pmod{2\pi}$, Krein signs $(-,-,-,-,-,+)$, $30$-letter braid word verified isotopic to $L6a4$ in $1984$ moves on every strip). Lower bounds on $\abs{c}$ are certified by two independent exact-rational programs; upper bounds on $\abs{c}$ are certified by one exact-rational program.}
+\label{tab:gamma-strips}
+\small
+\begin{tabularx}{\textwidth}{l c c c c c Y}
+\toprule
+\textbf{Strip} & \textbf{Boxes} & \textbf{Min $\abs{\sin R}$} & \textbf{Min $\partial_{s_2}S$} & \textbf{Min $\abs{c}$} & \textbf{Max $\abs{c}$} & \textbf{Open order-$\le 4$ relations (disjoint from $5,6$)} \\
+\midrule
+\code{s0} & $112 + 2$ & $1.02\times 10^{-17}$ & $2.96\times 10^{-17}$ & $0.006601$ & $0.006634466$ & none \\
+\code{s1} & $64 + 1$  & $3.79\times 10^{-17}$ & $4.43\times 10^{-17}$ & $0.006510$ & $0.006602343$ & none \\
+\code{s2} & $128 + 1$ & $5.54\times 10^{-17}$ & $6.06\times 10^{-17}$ & $0.006314$ & $0.006511592$ & none \\
+\code{s3} & $64 + 16$ & $6.80\times 10^{-17}$ & $1.05\times 10^{-16}$ & $0.006156$ & $0.006314813$ & $2\theta_1=\theta_2$; $2\theta_1+\theta_3=\theta_4$ \\
+\code{s4} & $32 + 9$  & $1.06\times 10^{-16}$ & $1.97\times 10^{-16}$ & $0.006057$ & $0.006158369$ & $3\theta_1=\theta_2$ \\
+\code{s5} & $16 + 1$  & $3.11\times 10^{-16}$ & $3.05\times 10^{-16}$ & $0.005972$ & $0.006096580$ & none \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+At $\delta = 0$, two calibration cells centered at $(n^*, 0)$ certify the first derivative in $n$ and the second derivative in $\delta$ via Lemma~\ref{lem:interp}:
+\begin{align*}
+R_n &\in [4.273350566253559537,\; 4.273358572567583648], \\
+R_{\delta\delta} &\in [0.037307298672551673,\; 0.037307298692483632].
+\end{align*}
+By evenness~\eqref{eq:even-delta}, $R_\delta(n^*,0) = 0$, so implicit differentiation yields $n(\delta) = n^* + a\delta^2 + O(\delta^4)$ with $a = -R_{\delta\delta}/(2 R_n) \in [-0.004365110949134100, -0.004365102768586084]$. As $n$ decreases from $n^*$, $\delta$ increases to an interior maximum certified on \code{s2}--\code{s3} at
+\[
+\delta_{\max} \in [0.222721053515,\; 0.222721057608], \qquad n \in [0.7793840033,\; 0.7793843452],
+\]
+corresponding to a moon mass ratio $(1+\delta_{\max})/(1-\delta_{\max}) \approx 1.573 : 1$, before turning back toward smaller $\delta$. Strip \code{s4} terminates at $(n,\delta) = (0.7790614374428386\dots, 0.19955936071020\dots)$ and strip \code{s5} extends certification to $(n,\delta) = (0.7789988536308806\dots, 0.190913407720807\dots)$ with $\theta_1/(2\pi) \approx 6.49\times 10^{-4}$. Beyond \code{s5}, multiplier errors grow from $2^{-68}$ near $\delta=0$ to $2^{-57}$ on \code{s5} as the family approaches a numerical fold near $(n,\delta) \approx (0.778975, 0.1873)$ (numerical only, not certified). Table~\ref{tab:gamma-strips} summarizes all six strips, and Figure~\ref{fig:gamma-zoom} displays the certified curve and resonant coefficient $\abs{c}$ along $\Gamma$.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  name=ax1,
+  width=0.43\textwidth,
+  height=5.9cm,
+  xlabel={$n$},
+  ylabel={$\delta = (m_1 - m_2)/(m_1 + m_2)$},
+  xmin=0.77893, xmax=0.77996,
+  ymin=-0.01, ymax=0.262,
+  grid=both,
+  grid style={gray!20},
+  tick label style={font=\footnotesize},
+  label style={font=\small},
+  title style={font=\small\bfseries},
+  title={(a) Certified curve $\Gamma$ (\code{s0}--\code{s5})},
+  legend style={font=\scriptsize, at={(0.03,0.04)}, anchor=south west, fill=white, fill opacity=0.88, draw=gray!50},
+  scaled x ticks=false,
+  xtick={0.7790,0.7793,0.7796,0.7799},
+  xticklabel style={/pgf/number format/fixed,/pgf/number format/precision=4}
+]
+% Certified curve Gamma s0..s4 (solid crimson)
+\addplot[thick, red!75!black] coordinates {
+  (0.7799004, 0.00000) (0.7798994, 0.01529) (0.7798964, 0.03009)
+  (0.7798917, 0.04445) (0.7798852, 0.05837) (0.7798771, 0.07188)
+  (0.7798673, 0.08499) (0.7798559, 0.09768) (0.7798429, 0.10997)
+  (0.7798294, 0.12088) (0.7798146, 0.13143) (0.7797982, 0.14160)
+  (0.7797803, 0.15139) (0.7797607, 0.16076) (0.7797394, 0.16970)
+  (0.7797163, 0.17817) (0.7796910, 0.18614) (0.7796648, 0.19326)
+  (0.7796363, 0.19982) (0.7796053, 0.20576) (0.7795715, 0.21101)
+  (0.7795346, 0.21546) (0.7794940, 0.21900) (0.7794491, 0.22147)
+  (0.7793991, 0.22266) (0.7793775, 0.22271) (0.7793547, 0.22248)
+  (0.7793307, 0.22196) (0.7793054, 0.22109) (0.7792785, 0.21986)
+  (0.7792500, 0.21819) (0.7792196, 0.21605) (0.7791869, 0.21334)
+  (0.7791587, 0.21070) (0.7791287, 0.20758) (0.7790964, 0.20390)
+  (0.7790614, 0.19956)
+};
+\addlegendentry{Certified $\Gamma$ (\code{s0}--\code{s4})}
+
+% Certified extension s5 (orange-red)
+\addplot[very thick, orange!85!black] coordinates {
+  (0.7790614, 0.19956) (0.7790467, 0.19762) (0.7790313, 0.19554)
+  (0.7790154, 0.19331) (0.7789989, 0.19091)
+};
+\addlegendentry{Certified ext.\ (\code{s5})}
+
+% Numerical continuation to fold
+\addplot[dashed, gray!80!black, thick] coordinates {
+  (0.7789989, 0.19091) (0.7789750, 0.18735)
+};
+\addlegendentry{Numerical tail to fold}
+
+% Independent verifier orbits
+\addplot[only marks, mark=diamond*, mark size=2.8pt, blue!75!black] coordinates {
+  (0.7799004, 0.00000) (0.7793991, 0.22266)
+};
+\addlegendentry{2nd verifier (\code{indie})}
+
+% Near-Gamma KAM box marker (visual marker; actual n-width 2e-6)
+\addplot[only marks, mark=square*, mark size=2.3pt, green!55!black] coordinates {
+  (0.7798500, 0.10450)
+};
+\addlegendentry{KAM box ($+1\text{--}3\!\times\!10^{-6}$)}
+
+\node[font=\scriptsize, anchor=south] at (axis cs:0.779384,0.226) {$\delta_{\max} \approx 0.22272$};
+\end{axis}
+
+\begin{axis}[
+  at={(ax1.east)},
+  anchor=west,
+  xshift=2.05cm,
+  width=0.43\textwidth,
+  height=5.9cm,
+  xlabel={$n$ along $\Gamma$},
+  ylabel={Resonant coefficient $\abs{c}$},
+  xmin=0.77895, xmax=0.77995,
+  ymin=0.00592, ymax=0.00670,
+  grid=both,
+  grid style={gray!20},
+  tick label style={font=\footnotesize},
+  label style={font=\small},
+  title style={font=\small\bfseries},
+  title={(b) Certified $\abs{c}$ along $\Gamma$},
+  legend style={font=\scriptsize, at={(0.03,0.97)}, anchor=north west, fill=white, fill opacity=0.88, draw=gray!50},
+  scaled x ticks=false,
+  scaled y ticks=false,
+  xtick={0.7790,0.7793,0.7796,0.7799},
+  xticklabel style={/pgf/number format/fixed,/pgf/number format/precision=4},
+  yticklabel style={/pgf/number format/fixed,/pgf/number format/precision=4}
+]
+% Centre certified values of |c| along s0..s5
+\addplot[thick, red!75!black] coordinates {
+  (0.7799004, 0.0066341) (0.7798852, 0.0066258) (0.7798429, 0.0066021)
+  (0.7797803, 0.0065656) (0.7796910, 0.0065111) (0.7795715, 0.0064337)
+  (0.7793991, 0.0063144) (0.7793054, 0.0062462) (0.7791869, 0.0061571)
+  (0.7791287, 0.0061122) (0.7790614, 0.0060593) (0.7790313, 0.0060350)
+  (0.7789989, 0.0060096)
+};
+\addlegendentry{Certified $\abs{c}$ (\code{s0}--\code{s5})}
+
+% Strip min/max horizontal bars for s0..s5
+\addplot[only marks, mark=diamond*, mark size=2.8pt, blue!75!black] coordinates {
+  (0.7799004, 0.0066341) (0.7793991, 0.0063144)
+};
+\addlegendentry{2nd verifier (\code{indie})}
+
+% Direct integration (9000 returns)
+\addplot[only marks, mark=o, mark size=2.6pt, black] coordinates {
+  (0.7799004, 0.006640) (0.7798429, 0.006607)
+  (0.7793991, 0.006318) (0.7790614, 0.006058)
+};
+\addlegendentry{9000-return direct orbit}
+
+\draw[dotted, gray!80!black] (axis cs:0.77895,0.005972) -- (axis cs:0.77995,0.005972);
+\node[font=\scriptsize, anchor=south east] at (axis cs:0.77994,0.005975) {global LB $0.005972$};
+\end{axis}
+\end{tikzpicture}
+\caption{Precision profile of the certified Lyapunov-unstable curve $\Gamma$ ($M=1000$, $2\theta_5 = \theta_6 \pmod{2\pi}$). \textbf{(a)}~Certified strips \code{s0}--\code{s4} (solid crimson) and extension \code{s5} (orange), numerical continuation to the fold (dashed gray), the two orbits verified by the independent $384$-bit interval verifier (blue diamonds), and the location of the positive-area \code{green-I} KAM box \code{near\_gamma/0} (green square; actual $n$-width $2\times 10^{-6}$ is smaller than the marker). \textbf{(b)}~Certified cubic resonant coefficient $\abs{c}$ along $\Gamma$, bounded globally within $[0.005972, 0.006635]$, together with the two independent-verifier enclosures and four $9000$-return floating-point direct-integration checks.}
+\label{fig:gamma-zoom}
+\end{figure}
+
+\subsection{Independent Second Verifier and Direct-Integration Validation}
+Because all cell error bounds on $\Gamma$ come from \code{gp45l\_cell.cpp}, we independently confirmed two orbits of $\Gamma$---one at equal moons ($\delta = 0$) and one near the maximum asymmetry ($\delta = 125345022783717/562949953421312 \approx 0.2226574885066359$)---using \code{indie.cpp}, written solely from the equations of motion and a rough starting state without access to the primary verifier. Table~\ref{tab:gamma-indep} compares both verifiers via exact rational arithmetic (verified with identical outputs on \code{x86\_64} and \code{aarch64}), using strictly outward-rounded upper bounds on $\abs{c}$ ($0.006634088765$ and $0.006314411325$). In addition, two floating-point validation programs (non-proof checks) at four points of $\Gamma$ (\code{s0:-1}, \code{s0:1}, \code{s2:1}, \code{s4:1}) confirm all six angles within $3.1\times 10^{-12}\;\mathrm{rad}$, $\abs{c}$ within relative error $5.5\times 10^{-6}$ (third-order jets) and $8.6\times 10^{-4}$ ($9000$-return direct orbital integration), and joint growth of modes~$5$ and~$6$ within $1.2\times 10^{-3}$ of the normal-form prediction.
+
+\begin{table}[htbp]
+\centering
+\caption{Independent confirmation of two Lyapunov-unstable orbits on $\Gamma$ ($M=1000$) by the separate $384$-bit integer-ball verifier \code{indie.cpp} versus the primary cell verifier \code{gp45l\_cell.cpp}. All interval endpoints are rounded outward.}
+\label{tab:gamma-indep}
+\small
+\begin{tabularx}{\textwidth}{P{4.2cm} Y Y}
+\toprule
+\textbf{Quantity} & \textbf{Equal moons ($\delta = 0$)} & \textbf{Unequal moons ($\delta \approx 0.2226574885$)} \\
+\midrule
+Exact rational $\delta$ & $0$ & $125345022783717 / 562949953421312$ \\
+$n^*$ (\code{indie.cpp}, width $5.3\!\times\!10^{-51}$) & $0.7799004251619827955320517\dots$ & $0.7793991299540274807141725\dots$ \\
+Contained in $\Gamma$ strip enclosure & yes (width $1.3\times 10^{-21}$) & yes (width $6.0\times 10^{-18}$) \\
+Existence / uniqueness radius & $6.0\times 10^{-45}$ / $2.0\times 10^{-31}$ & $5.7\times 10^{-45}$ / $1.9\times 10^{-31}$ \\
+Least pairwise separation & $0.355389930150$ & $0.356958998585$ \\
+Krein signs & $(-,-,-,-,-,+)$ & $(-,-,-,-,-,+)$ \\
+Max angle diff.\ vs.\ $\Gamma$ & $4.8\times 10^{-13}$ turns & $4.0\times 10^{-13}$ turns \\
+Nearest other order-$\le 3$ rel.\ ($5,6$) & $2.334\times 10^{-2}$ turns & $2.024\times 10^{-2}$ turns \\
+$\abs{c}$ (\code{indie.cpp}, outward) & $[0.006634085777, 0.006634088765]$ & $[0.006314406138, 0.006314411325]$ \\
+$\abs{c}$ ($\Gamma$ strip enclosure) & $[0.006619633949, 0.006648569677]$ & $[0.006314263668, 0.006314558888]$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Invariant Tori at Singular Twist and Order-5 Vanishing Twist}\label{sec:twist}
+
+\subsection{Kolmogorov's Condition from Return-Map Data}
+Where $\det B = 0$, the isoenergetic KAM theorem on a single energy level fails to apply. To obtain positive-measure invariant $7$-tori in the $14$-dimensional reduced phase space (at fixed angular momentum, energy free), let $H(I_0, I)$ ($I = (I_1,\dots,I_6)$) be the integrable part of the fourth-order Birkhoff normal form, and define the longitudinal action $F(E, I)$ implicitly by $H(F(E, I), I) = E$. Differentiating gives $2\pi F_E = T$ (return time) and $2\pi F_{I_j} = -\theta_j$, hence
+\begin{equation}\label{eq:hessF}
+2\pi\,\Hess F = \begin{pmatrix} T_E & -\theta_E^\top \\ -\theta_E & -B \end{pmatrix},
+\qquad T_{I_j} = -\frac{\partial\theta_j}{\partial E}.
+\end{equation}
+
+\begin{lemma}[Equivalence of normal-form and action Hessians]\label{lem:hess-equiv}
+$\det\Hess H \neq 0$ if and only if $\det\Hess F \neq 0$.
+\end{lemma}
+
+\begin{proof}
+The functions $E - H(I_0,I)$ and $I_0 - F(E,I)$ share the same zero locus and differ there by the nonzero factor $-H_{I_0}$. Hence their second derivatives restricted to the common tangent space satisfy $\Hess H(\xi) = -H_{I_0}\Hess F(L\xi)$ for the invertible linear map $L:(dI_0, dI)\mapsto(dE, dI)$.
+\end{proof}
+
+\begin{lemma}[Bordered criterion at $\det B = 0$]\label{lem:kolm}
+Suppose $\det B = 0$ and let $u$ be any nonzero scalar multiple of $\theta_E$. Then $\det\Hess H \neq 0$ if and only if the $7\times 7$ bordered matrix
+\[
+K(u,B) := \begin{pmatrix} 0 & u^\top \\ u & B \end{pmatrix}
+\]
+is invertible. Equivalently, $\rank(B) = 5$ and $u \cdot v \neq 0$ for a nonzero kernel vector $v \in \ker B$.
+\end{lemma}
+
+\begin{proof}
+Expanding $\det(2\pi\Hess F)$ along the upper-left corner of~\eqref{eq:hessF} yields $T_E \det(-B) + \det K(\theta_E, B)$, and the first term vanishes since $\det B = 0$. Scaling $\theta_E$ to $u = \lambda\theta_E$ multiplies $\det K$ by $\lambda^2 \neq 0$. A vector $(\alpha, x) \in \ker K(u,B)$ satisfies $u\cdot x = 0$ and $\alpha u + B x = 0$: if $\alpha \neq 0$, then $u \in \operatorname{range}(B) = (\ker B)^\perp$; if $\alpha = 0$, then $x \in \ker B \cap u^\perp$. Hence $K(u,B)$ is invertible if and only if $\dim\ker B = 1$ and $u\cdot v \neq 0$.
+\end{proof}
+
+Why may we take $u = \partial\theta/\partial n$ along a fixed-mass family? Scaling lengths by $\ell^2$ and times by $\ell^3$ scales angular momentum $L$ by $\ell$ while leaving all Floquet angles and the per-period rotation angle $2\pi/n$ unchanged. Scaling every member of the fixed-mass family to the angular momentum $L_0$ of the orbit under study expresses both $\theta$ and the rotation angle $\Phi(\tilde{E}(n)) = 2\pi/n$ as functions of the scaled energy $\tilde{E}(n)$. Differentiating gives $\Phi'(\tilde{E})\tilde{E}'(n) = -2\pi/n^2 \neq 0$, so $\tilde{E}'(n) \neq 0$ and $u = \tilde{E}'(n)\theta_E$ is a nonzero multiple of $\theta_E$. Moreover, because non-integrable terms of weights~$3$ and~$4$ have been removed in the normal form, the periodic orbit at energy $E$ lies at distance $O((E-E_0)^2)$ from the normal-form axis, so its frequency derivative at $E_0$ agrees exactly with $\theta_E$.
+
+\begin{proposition}[Positive-measure invariant $7$-tori at singular twist]\label{prop:kolm-tori}
+If a relative periodic orbit has six simple elliptic multiplier pairs on the unit circle, no resonance of order at most~$4$, and $\det\Hess H \neq 0$, then every neighborhood of it in the $14$-dimensional reduced phase space contains a set of positive measure of real-analytic invariant $7$-tori with Diophantine frequencies.
+\end{proposition}
+
+\begin{proof}
+This follows directly from P\"oschel's classical KAM theorem~\cite[Theorem~A]{Poeschel2009} applied to the integrable fourth-order normal form $H(I_0, I)$ with invertible Hessian $A = \Hess H$ on a shrinking action ball around the orbit.
+\end{proof}
+
+\subsection{Certified Kolmogorov Tori Across Eight Singular-Twist Orbits}
+Physically, Kolmogorov's condition is \emph{nearly} violated at all eight twist zeros because mode~$6$ corresponds to the planet's orbital eccentricity: its apsidal line is almost fixed in inertial space, so $\theta_6$ tracks the orbital rate times the return time to within relative error $\sim 10^{-5}$. By~\eqref{eq:hessF}, $u$ is therefore nearly a multiple of $B e_6$, which is orthogonal to $v \in \ker B$ ($v\cdot B e_6 = 0$). Only the small non-Keplerian remainder survives in $u\cdot v$, producing cosines between $1.5\times 10^{-8}$ and $6.4\times 10^{-7}$---a direct signature of Keplerian proper degeneracy.
+
+To certify $u\cdot v \neq 0$ without losing precision to cancellation, we exploit the exact identity $v\cdot u = v\cdot(u - \alpha B e_6)$ with $\alpha = u_6 / B_{66}$ on thin cells having a complex neighborhood in $n$ (so $u = \partial\theta/\partial n$ is enclosed via Lemma~\ref{lem:interp}). Subtracting $\alpha B e_6$ reduces the vector norm by $\sim 10^5$ before dotting with $v$, preventing error bounds on $v$ from swamping the signal. Table~\ref{tab:kolmogorov} collects all eight certified singular-twist orbits across $M=1000$ (three equal-moon zeros, certified both via approximate-inverse residual $\le 1.388\times 10^{-13} < 1$ and via an independent interval Gaussian-elimination program that also excludes all $644$ order-$\le 4$ relations directly) and $M=10^4$ (five unequal-moon zeros, certified by two independent exact-rational programs on every zero in each cell).
+
+\begin{table}[htbp]
+\centering
+\caption{All eight certified singular-twist ($\det B = 0$) Borromean orbits satisfying Kolmogorov's $7\times 7$ nondegeneracy condition (label \code{green-K}). For \code{M1-1}--\code{M1-3}, the listed cosines $\cos\angle(u,v)$ are single-point diagnostic values (no interval computed), while invertibility of the $7\times 7$ Kolmogorov matrix is certified by two independent exact-rational programs. For \code{M2-3}--\code{M2-5}, $m_2 = 10^{-4}$ is fixed and $m_1$ varies linearly with $n$ (mass exception to $m_1+m_2 = 2\times 10^{-4}$).}
+\label{tab:kolmogorov}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{l c Y l c}
+\toprule
+\textbf{ID} & $M$ & \textbf{Parameter path} & \textbf{Certified zero location} & $\cos\angle(u,v)$ \\
+\midrule
+\code{M1-1} & $1000$ & $\delta = 0$ (equal moons) & $n = 0.779051976929118539\dots$ & $4.81\times 10^{-7}$ \\
+\code{M1-2} & $1000$ & $\delta = 0$ (equal moons) & $n = 0.779095590948512551\dots$ & $2.87\times 10^{-7}$ \\
+\code{M1-3} & $1000$ & $\delta = 0$ (equal moons) & $n = 0.779127645271240010\dots$ & $6.36\times 10^{-7}$ \\
+\midrule
+\code{M2-1} & $10^4$ & $n = 0.781$, $m_{1,2} = 10^{-4}(1\pm\delta)$ & $\delta \in [0.58887935350, 0.58889435351]$ & $1.2\times 10^{-7}$ \\
+\code{M2-2} & $10^4$ & $n = 0.781$, $m_{1,2} = 10^{-4}(1\pm\delta)$ & $\delta \in [0.62122422452, 0.62123922453]$ & $1.5\times 10^{-8}$ \\
+\code{M2-3} & $10^4$ & $m_2 = 10^{-4}$, $n = 0.7835 + (m_1/10^{-4}-1)/3000$ & $m_1/10^{-4} \in [2.13480724362, 2.13482224363]$ & $1.8\times 10^{-7}$ \\
+\code{M2-4} & $10^4$ & $m_2 = 10^{-4}$, $n = 0.7835 + (m_1/10^{-4}-1)/3000$ & $m_1/10^{-4} \in [2.56803006899, 2.56803008365]$ & $1.5\times 10^{-7}$ \\
+\code{M2-5} & $10^4$ & $m_2 = 10^{-4}$, $n = 0.7835 + (m_1/10^{-4}-1)/3000$ & $m_1/10^{-4} \in [2.58708300257, 2.58708301723]$ & $7.1\times 10^{-8}$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Certified Order-5 Coherent Resonance Without Twist (M5), Undecided M3, and Numerical M4}
+A resonance vector $k \in \Z^6\setminus\{0\}$ is \emph{coherent} if $k_j\kappa_j$ has the same sign for every mode with $k_j \neq 0$, allowing all participating amplitudes to grow together along the ray $I = r k$. Generically, fourth-order normal-form terms arrest growth along $I = r k$ whenever the directional twist $\beta_k := k^\top B k$ is nonzero. On a single thin two-parameter cell for $M=1000$ spanning
+\[
+\delta \in [0.72218352,\; 0.72219853], \qquad
+n \in [0.78232304546593,\; 0.78232304787976],
+\]
+both independent exact-rational programs certify that (i)~the coherent order-$5$ relation $k = (1,0,2,1,0,-1)$, namely $\theta_1 + 2\theta_3 + \theta_4 - \theta_6 \equiv 0 \pmod{2\pi}$ with $k_j\kappa_j < 0$ for all four active modes, is crossed transversally across the cell, defining a unique continuous curve; (ii)~all $644$ resonances of order at most~$4$ are excluded on the cell, so $B$ is continuous; and (iii)~$\beta_k$ takes strictly opposite signs on the two opposite ends of the curve, from $[-1.62664, -1.62659]\times 10^{-4}$ at one end to $[1.64003, 1.64008]\times 10^{-4}$ at the other (in exported units; only the sign matters). By the intermediate value theorem, a point on the curve satisfies both $k\cdot\theta \equiv 0 \pmod{2\pi}$ and $\beta_k = 0$ (Theorem~\ref{thm:main-m5}). Two further points of this type are known numerically without error bounds: $\theta_1 + \theta_3 + 2\theta_4 = \theta_6$ near $(n,\delta) = (0.782506219, 0.779673180)$ and $\theta_2 + \theta_3 + 2\theta_4 = \theta_6$ near $(0.782647215, 0.785330567)$. Whether \code{M5-1} is Lyapunov unstable remains open because the order-$5$ resonant normal-form coefficient is not yet computed.
+
+Two companion questions from our pre-registered plan remain strictly separated from certified results:
+\begin{itemize}[leftmargin=1.6em,itemsep=2pt]
+\item \textbf{\code{M3} (R\"ussmann's second-order twist on the energy level) --- UNDECIDED:} At \code{M1-1} ($n = 0.779051976929\dots$, $\delta = 0$), let $v \in \ker B$ and $S(I) = v\cdot\theta(I)$ on the fixed energy hypersurface; its linear term vanishes and its quadratic part decides R\"ussmann's condition on the energy level itself. A heuristic scaling formula predicts $Q_{16} = -8.8230\times 10^{12}$. Two independent attempts to measure this quadratic shift directly via windowed frequency analysis over $8192$ returns failed: the predicted quadratic shift is $1.4\times 10^{-10}$ turns, whereas measured angles carried errors up to $2\times 10^{-5}$ turns because the near-resonance $\theta_2 + \theta_3 - \theta_4 \approx 4.2\times 10^{-5}$ turns completes only $0.34$ cycles in $8192$ returns (rendering the spectral lines inseparable). Although the same runs confirmed the certified linear twist $B$ to better than $10^{-4}$ relative accuracy on modes~$1$ and~$5$, the heuristic $Q_{16}$ is neither confirmed nor refuted, and \code{M3} remains undecided.
+\item \textbf{\code{M4} (Double degeneracy $\det B = 0$ and $\det\Hess H = 0$) --- NUMERICAL ONLY:} Floating-point continuation locates a point where Kolmogorov's condition vanishes simultaneously with $\det B = 0$ near $(n,\delta) = (0.781328576, 0.600269566)$ (and its $-\delta$ mirror). No interval certificate has been run there.
+\end{itemize}
+
+\section{Period-Multiplying Branching Curves and Certified Nine-Turn Orbits}\label{sec:periods}
+
+\subsection{Symplectic Branching Without Reversing Symmetry}
+At equal moons ($\delta = 0$), period-multiplying bifurcations can be proved using a reversing symmetry. For unequal moons ($m_1 \neq m_2$), no reversing symmetry exists, so the branching argument must rely solely on the symplectic structure of the return map $P$~\cite{Meyer1970,BridgesFurter1993}.
+
+\begin{theorem}[Symplectic period-multiplying branching for $q \ge 5$]\label{thm:branch}
+Fix the masses and vary $n$. Let $q \ge 5$ with $\gcd(p,q)=1$. Suppose that at $n_0$, the $12$-dimensional reduced symplectic return map $P_n$ has six simple elliptic multiplier pairs $e^{\pm i\theta_l}$ on the unit circle satisfying:
+\begin{enumerate}[label=(\alph*),leftmargin=2.2em,itemsep=1pt]
+\item $\theta_j(n_0) = 2\pi p / q$ and $\theta_j'(n_0) \neq 0$;
+\item $e^{i q\theta_l(n_0)} \neq 1$ for every $l \neq j$ (and for the tilt pair);
+\item $B_{jj}(n_0) \neq 0$.
+\end{enumerate}
+Then for every $n$ sufficiently close to $n_0$ on one side of $n_0$, $P_n$ admits at least two distinct orbits of exact minimal period $q$ near $0$, shrinking to $0$ as $n \to n_0$; on the opposite side of $n_0$, no $q$-periodic orbit exists in a sufficiently small punctured neighborhood of $0$.
+\end{theorem}
+
+\begin{proof}
+Because $q \ge 5$ and hypothesis~(b) rules out $e^{i q\theta_l}=1$ for $l\neq j$, every divisor needed to define the single diagonal twist entry $B_{jj}$---namely $1 - \lambda_j^m\lambda_l^{\pm 1}$ ($m\in\{-2,0,2\}$) and $1-\lambda_j^m$ ($m\in\{1,2,3\}$)---is nonzero even if other low-order resonances hold among the remaining modes. Thus analytic symplectic coordinates $(z, w) \in \C \times \C^5$ exist near $n_0$ in which $DP_n(0)$ is block-diagonal and
+\[
+P_n(z,0) = \bigl(e^{i \kappa_j \theta_j}(1 + \tfrac{i}{2} b \abs{z}^2) z + O(\abs{z}^4),\; O(\abs{z}^4)\bigr), \qquad b = \pm B_{jj}.
+\]
+Let $Y = (\R^{12})^{\Z/q}$ be the space of $q$-periodic sequences with shift $(\sigma x)_i = x_{i+1}$, and define $F(x)_i = x_{i+1} - P_n(x_i)$, so $F\sigma = \sigma F$. At $n_0$, $L := D_x F(0)$ has two-dimensional kernel $K = \{x(u): x(u)_i = (R^i u, 0),\, u\in\C\}$ where $R = e^{2\pi i \kappa_j p / q}$, and maps the $\sigma$-invariant complement $K'$ (arbitrary $w$-part, zero $R^i$-Fourier mode in $z$) bijectively onto itself. By the implicit function theorem, for small $(u, n-n_0)$ there is a unique analytic $y(u,n) \in K'$ solving the $K'$-component of $F(x(u)+y)=0$, satisfying $y(Ru,n) = \sigma y(u,n)$ and $y = O(\abs{u}^4)$. This leaves a single complex bifurcation equation $F(x(u)+y(u,n))_i = (R^{i+1} g(u,n), 0)$, with leading expansion ($r := \theta_j(n) - 2\pi p/q$)
+\[
+g(u,n) = -i\bigl(\kappa_j r + \tfrac{1}{2} b \abs{u}^2\bigr) u + O\bigl(\abs{u}^4 + r^2\abs{u} + \abs{r}\abs{u}^3\bigr).
+\]
+Since $P_n$ is symplectic on a ball, the closed $1$-form $\frac{1}{2}(\omega(P_n x, DP_n(x)\,\cdot) - \omega(x,\cdot))$ is exact, equal to $dS$. The $\sigma$-invariant discrete action functional $W(x) := \sum_{i\in\Z/q}\bigl(\omega(x_{i+1}, P_n x_i) - 2 S(x_i)\bigr)$ has differential $dW(x)[\xi] = \sum_i \omega(F(x)_i, DP_n(x_i)\xi_i + \xi_{i+1})$. Pulling back to $h(u,n) := W(x(u) + y(u,n))$ yields $dh(u,n)[v] = \omega(g(u,n), A(u,n)v)$, where $A(0,n_0) = 2q\,I$ is invertible. Thus $g(u,n)=0 \iff dh(u,n)=0$, $h(Ru,n) = h(u,n)$, and
+\[
+dh(u,n)[u] = c_0 \abs{u}^2\Bigl(\kappa_j r + \tfrac{1}{2} b \abs{u}^2 + O\bigl(\abs{u}^3 + (\abs{u}+\abs{n-n_0})(\abs{r}+\abs{u}^2)\bigr)\Bigr), \qquad c_0 \neq 0.
+\]
+On the side where $\kappa_j r$ and $b$ have the same sign, $dh[u]\neq 0$ for small $u\neq 0$, excluding nonzero solutions. On the opposite side, substituting $\abs{u}^2 = 2 s^2 \abs{r/b}$ shows that for every angle there is a unique radius $s(\varphi) = 1 + O(\abs{r}^{1/2})$ solving $dh[u]=0$, forming a smooth closed curve $C_n$ transverse to the radial rays. Its maximum and minimum of $h$ on $C_n$ have vanishing tangential and radial derivatives, hence $dh=0$. Because $R$ permutes points along a single orbit while preserving $h$, distinct extremal values give at least two distinct orbits (and equal extremal values make all of $C_n$ critical, giving infinitely many). Finally, $\gcd(p,q)=1$ forces $R^m u = u \implies u=0$ for $0<m<q$, so the minimal period is exactly $q$.
+\end{proof}
+
+Table~\ref{tab:n1-curves} reports the five certified unequal-moon branching curves obtained by verifying hypotheses~(a)--(c) on thin strips via two independent exact-rational programs. The strip for $17\theta_4 = 4\pi$ stops at $\delta = 0.04$ because $B_{44}$ approaches a numerical zero near $\delta = 0.054$; numerically (without error bounds), all five curves continue to the fold of the main family near $\delta \approx 0.245, 0.318, 0.424, 0.481, 0.608$.
+
+\begin{table}[htbp]
+\centering
+\caption{Five certified period-multiplying branching curves $n = n_c(\delta)$ of $L6a4$ orbits for $M=1000$ (Statement~\code{N1}). Neither the bifurcation side, the reach in $n$, nor the stability/link of the emerging orbits is claimed by Theorem~\ref{thm:branch} alone.}
+\label{tab:n1-curves}
+\small
+\begin{tabular}{l c c c c c}
+\toprule
+\textbf{Resonance} & \textbf{Certified $\delta$} & $n_c(0)$ & $n_c(\delta_{\mathrm{end}})$ & \textbf{Certified $\abs{B_{jj}}$} & $\sgn B_{jj}$ \\
+\midrule
+$17\theta_4 = 4\pi$ & $[0, 0.04]$ & $0.779310669321\dots$ & $0.779310863103\dots$ & $[2229, 6940]$ & $-$ \\
+$9\theta_3 = 2\pi$  & $[0, 0.08]$ & $0.779721562331\dots$ & $0.779721387363\dots$ & $[5658, 7437]$ & $-$ \\
+$9\theta_4 = 2\pi$  & $[0, 0.08]$ & $0.780218917102\dots$ & $0.780219470887\dots$ & $[1528, 17534]$ & $+$ \\
+$19\theta_3 = 4\pi$ & $[0, 0.08]$ & $0.780501375867\dots$ & $0.780501159109\dots$ & $[641, 1256]$ & $+$ \\
+$19\theta_4 = 4\pi$ & $[0, 0.08]$ & $0.780985835634\dots$ & $0.780986296930\dots$ & $[7152, 26933]$ & $+$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Flow-Free Symplectic Frame and Certified Nine-Turn (\texorpdfstring{$18\pi$}{18 pi}) Orbits}
+An orbit born at a $q$-fold resonance carries one multiplier pair extremely close to $1$ ($\abs{\lambda_1 - 1} \approx 5.5\times 10^{-6}$ on our nine-turn branch). Its eigenvector decomposes as $v_1 = v' + \alpha Y_1 + \dots$, where the component along the flow direction $Y_1$ scales as $1/(\lambda_1 - 1)$---roughly $4000$ times longer than $v'$---which destroys tube contraction in the raw symplectic frame $F$. To cure this, we construct a constant-coefficient symplectic change of basis $G = F S$ that subtracts dyadic multiples of the neutral symmetry vectors $Y_1, Y_2$ from the twelve mode vectors:
+\[
+G_c = f_c - \sum_{q=1}^2 a_{cq} Y_q \quad (c=0,\dots,11), \qquad
+G_{Z_q} = Z_q + \sum_{c=0}^{11} b_{cq} f_c \pmod{\mathrm{span}(Y_1,Y_2)},
+\]
+with $b_{2j+1,q} = a_{2j,q}/D_j$, $b_{2j,q} = -a_{2j+1,q}/D_j$ preserving the exact symplectic pairings. Because $(M - I)Y_q = 0$, the linearized closing matrix retains an explicit constant-coefficient block form whose inverse adds only a single coupling term, while the Krein signatures of modes $0,\dots,11$ remain completely invariant because those columns stay exactly $\omega$-orthogonal to $Y_1, Y_2$.
+
+Taking $q$ turns as the unit of time replaces $n$ by $n/q$ and rescales lengths by $q^{-2/3}$. In axes of rate $\omega - 1$, each body's longitude $\lambda(t) = \arg(x+iy) + 2\pi q t$ is certified strictly increasing ($\lambda' > 0$, $\abs{\arg(x+iy)} < 2$), so $\lambda$ increases by exactly $2\pi q$ over one period.
+
+\begin{lemma}[Prime-divisor minimal period criterion]\label{lem:min-period}
+If $\lambda(t)$ increases strictly by $2\pi q$ over one period and the configuration at time $1/\ell$ differs from that at time $0$ for every prime divisor $\ell \mid q$, then the minimal period in the frame of rate $\omega - 1$ is the full $q$-turn period ($2\pi q$).
+\end{lemma}
+
+\begin{proof}
+Let the minimal period be $1/m$ ($m \in \N$). Then $\lambda(t+1/m) - \lambda(t) = 2\pi j$ for a constant integer $j$, so $m j = q$ and $m \mid q$. If $m > 1$, any prime divisor $\ell \mid m$ divides $q$ and satisfies $x(1/\ell) = x(0)$, contradicting the check.
+\end{proof}
+
+Table~\ref{tab:n2-orbits} lists the two certified $\delta$-intervals of linearly stable nine-turn ($18\pi$) orbits near the $9\theta_3 = 2\pi$ branch point. On both intervals, all six Krein signs equal $-1$: consequently, no two multiplier pairs can collide and leave the unit circle via a Krein collision, and linear stability can only be lost when a pair reaches $+1$ or $-1$. At $n = 0.7795$, the existence contraction is $0.00242166\dots$, reported outward as $\le 2.5\times 10^{-3}$. At $n = 0.7796$, the eigenvector of the slowest mode encounters a complex singularity near $\abs{\delta} \approx 0.0013$, restricting the certified width to $\abs{\delta} \le 0.00015$, where all nine passages of each body stay inside one tube and the three tubes are pairwise disjoint and linked as $L6a4$ (single-track self-crossings inside a tube are not tested). Numerically (without error bounds), continuation of all ten branches from the five N1 branch points shows that the families emerging from $\theta_4$-resonances terminate on a second one-turn family, motivating Section~\ref{sec:second-family}.
+
+\begin{table}[htbp]
+\centering
+\caption{Certified $\delta$-intervals of linearly stable nine-turn (minimal period $18\pi$) unequal-moon periodic orbits for $M=1000$ (Statement~\code{N2}). Uniqueness in each explicit tube holds up to a shift of time and a rotation. Contraction upper bounds are strictly outward-rounded. No KAM tori or Lyapunov stability are claimed.}
+\label{tab:n2-orbits}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{l c c c c c l}
+\toprule
+\textbf{Cell} & $n$ & \textbf{Certified $\delta$} & \textbf{Krein} & \textbf{Contraction} & $\theta_1/(2\pi)$ & \textbf{Tube link} \\
+\midrule
+\code{p9-wide} & $0.7795$ & $[-0.001, 0.001]$ & $(-,-,-,-,-,-)$ & $\le 2.5\times 10^{-3}$ & $[8.6034, 8.7503]\times 10^{-7}$ & not claimed \\
+\code{p9-link} & $0.7796$ & $[-0.00015, 0.00015]$ & $(-,-,-,-,-,-)$ & $\le 7.2\times 10^{-3}$ & $[2.0682, 2.1717]\times 10^{-7}$ & $L6a4$ (tubes) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{The Certified Stability Phase Diagram and KAM Box Beside \texorpdfstring{$\Gamma$}{Gamma}}\label{sec:atlas}
+
+\subsection{Atlas Label Semantics and Finite-Time Survival}
+The atlas (\code{atlas.json}, format \code{gp45l-atlas-2}) aggregates $133$ exact-rational records ($123$ slice segments, $8$ \code{green-K} twist-zero records, $1$ positive-area box \code{near\_gamma/0}, and $1$ curve record for $\Gamma$ on \code{s0}--\code{s4}) bound by SHA-256 hashes to their sealed source packages and re-derived record-by-record by a second independent exact-rational program. Every certified parameter carries a unique collision-free $L6a4$ orbit with six simple elliptic multiplier pairs and Krein signs $(-,-,-,-,-,+)$. Records carry the following exact labels:
+\begin{itemize}[leftmargin=1.6em,itemsep=2pt]
+\item \code{green-I}: all $644$ resonances $1 \le \norm{k}_1 \le 4$ are excluded and $\det B \neq 0$, guaranteeing positive-measure isoenergetic invariant $6$-tori on the orbit's own energy-momentum level via P\"oschel's Theorem~A~\cite{Poeschel2009}, together with \code{cyan-f} (exponent~$3$) by Lemma~\ref{lem:finite-time} below.
+\item \code{green-K}: all order-$\le 4$ resonances are excluded, $\det B = 0$, and Kolmogorov's $7\times 7$ condition holds, guaranteeing positive-measure invariant $7$-tori in the $14$-dimensional reduced phase space (Proposition~\ref{prop:kolm-tori}) plus \code{cyan-f}.
+\item \code{yellow}: an order-$\le 4$ resonance is not excluded on the sub-window; where $\sin(k\cdot\theta)$ changes sign with $\cos(k\cdot\theta) > 0$, a resonance zero is proved inside the window.
+\item \code{orange}: no order-$\le 4$ resonance occurs, while $\det B$ is undecided or changes sign between neighboring \code{green-I} pieces (proving a zero of $\det B$).
+\item \code{red-N}: certified linearly stable, Lyapunov-unstable curve $\Gamma$. (Labels \code{cyan-e}, \code{red-L}, and \code{black} from the pre-registered taxonomy were not awarded anywhere.)
+\end{itemize}
+
+\begin{lemma}[Finite-time Birkhoff confinement, label \code{cyan-f}]\label{lem:finite-time}
+If $P$ has six simple elliptic multiplier pairs on the unit circle and no resonance of order at most~$4$, then there exist $c, r_0 > 0$ (orbit-dependent, not computed) and $C > 0$ (depending only on $DP(0)$) such that every point at distance $r < r_0$ on the same energy-momentum level remains within distance $C r$ for at least $c r^{-3}$ returns.
+\end{lemma}
+
+\begin{proof}
+In fourth-order Birkhoff normal-form coordinates, $P(z) = N(z) + O(\norm{z}^4)$ where $N(z)_j = e^{i\kappa_j(\theta_j + (B I)_j)} z_j$ preserves every $\abs{z_j}$. Hence $\abs{\abs{P(z)_j} - \abs{z_j}} \le C_1 \norm{z}^4$. While $\norm{z} \le 2r$, each $\abs{z_j}$ shifts by at most $16 C_1 r^4$ per return, requiring at least $c r^{-3}$ iterates to double $\norm{z}$.
+\end{proof}
+
+\subsection{Five Connected Slices and Novelty Boundaries}
+Figure~\ref{fig:phase-diagram} presents the certified $(n,\delta)$ stability phase diagram for $M=1000$ directly from exact certified coordinates, clearly separating certified sets from the dashed numerical fold and link-termination boundaries. Table~\ref{tab:atlas-slices} summarizes all five certified slices across $M=1000$ and $M=10^4$, with \code{green-I} shares strictly rounded \emph{downward} to avoid overstating certified coverage. Along each slice, all neighboring cell boundaries ($25$ junctions in total) are certified by both independent programs to carry the same periodic orbit, proving that each slice is one connected family; whether distinct slices, \code{near\_gamma/0}, $\Gamma$, and the isolated twist zeros belong to a single connected component in $(n,\delta)$ is not proved.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.92\textwidth,
+  height=8.2cm,
+  xlabel={Frequency parameter $n$},
+  ylabel={Moon mass asymmetry $\delta = (m_1 - m_2)/(m_1 + m_2)$},
+  xmin=0.77880, xmax=0.78355,
+  ymin=-0.03, ymax=0.83,
+  grid=both,
+  grid style={gray!18},
+  tick label style={font=\footnotesize},
+  label style={font=\small},
+  legend style={font=\scriptsize, at={(0.5,1.03)}, anchor=south, fill=white, draw=gray!50, legend columns=2, column sep=6pt},
+  scaled x ticks=false,
+  xtick={0.7790,0.7795,0.7800,0.7805,0.7810,0.7815,0.7820,0.7825,0.7830,0.7835},
+  xticklabel style={/pgf/number format/fixed,/pgf/number format/precision=4}
+]
+
+% Numerical fold boundary (dashed gray)
+\addplot[dashed, thick, gray!75!black] coordinates {
+  (0.778700, 0.14528) (0.778825, 0.16404) (0.778950, 0.18343)
+  (0.779075, 0.20350) (0.779200, 0.22428) (0.779325, 0.24570)
+  (0.779450, 0.26778) (0.779575, 0.29056) (0.779700, 0.31404)
+  (0.779825, 0.33819) (0.779950, 0.36314) (0.780075, 0.38876)
+  (0.780200, 0.41508) (0.780325, 0.44220) (0.780450, 0.47009)
+  (0.780575, 0.49876) (0.780700, 0.52819) (0.780825, 0.55840)
+  (0.780950, 0.58948) (0.781075, 0.62136) (0.781200, 0.65404)
+  (0.781325, 0.68758) (0.781450, 0.72199) (0.781575, 0.75724)
+  (0.781700, 0.79330) (0.781825, 0.83023)
+};
+\addlegendentry{Numerical fold boundary}
+
+% Numerical end of link L6a4 (dotted gray)
+\addplot[dotted, very thick, gray!65!black] coordinates {
+  (0.782983, 0.00000) (0.782989, 0.10000) (0.783007, 0.20000)
+  (0.783036, 0.30000) (0.783077, 0.40000) (0.783128, 0.50000)
+  (0.783191, 0.60000) (0.783263, 0.70000) (0.783345, 0.80000)
+};
+\addlegendentry{Numerical end of $L6a4$}
+
+% Certified connected slices (thick green)
+\addplot[line width=2.2pt, green!55!black] coordinates {(0.780000, 0.00000) (0.780000, 0.36834)};
+\addlegendentry{Certified slices ($\ge 98.98\%$ \code{green-I})}
+\addplot[line width=2.2pt, green!55!black, forget plot] coordinates {(0.7794495, 0.25000) (0.7824943, 0.25000)};
+\addplot[line width=2.2pt, green!55!black, forget plot] coordinates {(0.7806802, 0.50000) (0.7825250, 0.50000)};
+\addplot[line width=2.2pt, green!55!black, forget plot] coordinates {(0.7816495, 0.75000) (0.7829878, 0.75000)};
+
+% Certified curve Gamma (s0..s5, crimson)
+\addplot[line width=1.8pt, red!75!black] coordinates {
+  (0.7799004, 0.00000) (0.7798964, 0.03009) (0.7798852, 0.05837)
+  (0.7798673, 0.08499) (0.7798429, 0.10997) (0.7797803, 0.15139)
+  (0.7796910, 0.18614) (0.7795715, 0.21101) (0.7793991, 0.22266)
+  (0.7793775, 0.22271) (0.7793054, 0.22109) (0.7791869, 0.21334)
+  (0.7790614, 0.19956) (0.7789989, 0.19091)
+};
+\addlegendentry{Certified unstable $\Gamma$ (\code{red-N})}
+
+% Certified N1 branching curves (blue short segments)
+\addplot[line width=1.4pt, blue!75!black] coordinates {(0.7793107, 0.0) (0.7793109, 0.04)};
+\addlegendentry{Certified \code{N1} branching ($q=9,17,19$)}
+\addplot[line width=1.4pt, blue!75!black, forget plot] coordinates {(0.7797216, 0.0) (0.7797214, 0.08)};
+\addplot[line width=1.4pt, blue!75!black, forget plot] coordinates {(0.7802189, 0.0) (0.7802195, 0.08)};
+\addplot[line width=1.4pt, blue!75!black, forget plot] coordinates {(0.7805014, 0.0) (0.7805012, 0.08)};
+\addplot[line width=1.4pt, blue!75!black, forget plot] coordinates {(0.7809858, 0.0) (0.7809863, 0.08)};
+
+% Certified M1 Kolmogorov points (teal triangles)
+\addplot[only marks, mark=triangle*, mark size=2.6pt, teal!80!black] coordinates {
+  (0.7790520, 0.0) (0.7790956, 0.0) (0.7791276, 0.0)
+};
+\addlegendentry{Certified \code{M1} (\code{green-K})}
+
+% Certified M5 point (purple pentagon)
+\addplot[only marks, mark=pentagon*, mark size=3.0pt, violet!80!black] coordinates {
+  (0.7823230, 0.72219)
+};
+\addlegendentry{Certified \code{M5} ($k^\top B k = 0$)}
+
+% Certified N2 9-turn orbits (cyan squares)
+\addplot[only marks, mark=square*, mark size=2.0pt, cyan!75!black] coordinates {
+  (0.779500, 0.000) (0.779600, 0.000)
+};
+\addlegendentry{Certified \code{N2} $9$-turn intervals}
+
+% Certified second-family w^3 orbit (magenta star)
+\addplot[only marks, mark=star, mark size=3.6pt, thick, magenta!80!black] coordinates {
+  (0.7800885, 0.000)
+};
+\addlegendentry{Certified $w^3$ Brunnian ($\det=1296$)}
+
+% Numerical M4 marker (open circle)
+\addplot[only marks, mark=o, mark size=2.6pt, thick, orange!85!black] coordinates {
+  (0.7813286, 0.60027)
+};
+\addlegendentry{Numerical \code{M4} (not certified)}
+
+% Annotations
+\node[font=\scriptsize, anchor=center, red!75!black] at (axis cs:0.77944,0.145) {$\Gamma$};
+\node[font=\scriptsize, anchor=south, green!45!black] at (axis cs:0.78155,0.260) {$\delta = 0.25$};
+\node[font=\scriptsize, anchor=south, green!45!black] at (axis cs:0.78165,0.510) {$\delta = 0.50$};
+\node[font=\scriptsize, anchor=south, green!45!black] at (axis cs:0.78235,0.760) {$\delta = 0.75$};
+\node[font=\scriptsize, anchor=west, green!45!black] at (axis cs:0.78004,0.340) {$n=0.78$};
+\node[font=\scriptsize, anchor=west, violet!80!black] at (axis cs:0.78237,0.710) {\code{M5-1}};
+\node[font=\scriptsize, anchor=west, orange!85!black] at (axis cs:0.78138,0.600) {\code{M4} (num.)};
+\node[font=\scriptsize, anchor=south, magenta!80!black] at (axis cs:0.78012,0.015) {$w^3$};
+\end{axis}
+\end{tikzpicture}
+\caption{Certified stability phase diagram in the $(n,\delta)$ plane for $M = 1000$, $m_0 = 1$, $m_{1,2} = 10^{-4}(1\pm\delta)$. Solid colored curves, segments, and filled markers denote computer-assisted certified results (four connected $M=1000$ slices, Lyapunov-unstable curve $\Gamma$ across \code{s0}--\code{s5}, five \code{N1} period-multiplying branching curves, three \code{M1} \code{green-K} twist-zero points, \code{M5-1} order-$5$ twistless resonance, two \code{N2} $9$-turn intervals, and the standalone non-Borromean Brunnian $w^3$ orbit). Dashed and dotted gray curves and the open orange circle (\code{M4}) denote floating-point numerical context without error bounds.}
+\label{fig:phase-diagram}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption{Summary of the five certified connected slices in the $133$-record atlas ($25$ cell junctions verified by two independent exact-rational programs). All \code{green-I} coverage percentages are rounded strictly \emph{downward}. On the $M=10^4$, $n=0.781$ slice, $\delta \in [0, 0.64]$ confirms an earlier certified unequal-moon path; genuinely new are $\delta \in [0.64, 0.70895]$ (including four additional proved resonances in $[0.6879, 0.7070]$) and independent two-program certification of every label.}
+\label{tab:atlas-slices}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{c l l c c c c c}
+\toprule
+$M$ & \textbf{Fixed} & \textbf{Certified range} & \textbf{Cells} & \textbf{\code{green-I}} & \textbf{Yel./Or.} & \textbf{$\det B=0$} & \textbf{Res.\ proved} \\
+\midrule
+$1000$ & $n = 0.78$       & $\delta \in [0,\, 0.36834]$        & $7$  & $99.6882\%$ & $3 / 3$ & $1$ & $3$ \\
+$1000$ & $\delta = 0.25$  & $n \in [0.7794495,\, 0.7824943]$   & $5$  & $99.4456\%$ & $6 / 7$ & $3$ & $6$ \\
+$1000$ & $\delta = 0.50$  & $n \in [0.7806802,\, 0.7825250]$   & $4$  & $99.1157\%$ & $6 / 6$ & $2$ & $6$ \\
+$1000$ & $\delta = 0.75$  & $n \in [0.7816495,\, 0.7829878]$   & $4$  & $98.9883\%$ & $7 / 6$ & $2$ & $7$ \\
+$10^4$ & $n = 0.781$      & $\delta \in [0,\, 0.70895]$        & $10$ & $99.6244\%$ & $6 / 6$ & $2$ & $6$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Novelty accounting on the $M=10^4$ slice and inherited starting points:} On the $M=10^4$, $n=0.781$ slice, orbits up to $\delta = 0.64$ were certified previously along an earlier unequal-moon path (with the same link $L6a4$, linear stability, isoenergetic tori outside four windows, and both zeros of $\det B$). What is new on this slice is the extension $\delta \in [0.64, 0.70895]$---containing four newly proved order-$\le 4$ resonances in $\delta \in [0.6879, 0.7070]$ ($2\theta_1+\theta_3-\theta_4=0$, $3\theta_1-\theta_2=0$, $\theta_1-\theta_2-\theta_3+\theta_4=0$, and $\theta_1-2\theta_5+\theta_6=0$)---together with two-program exact-rational certification of every label. Likewise, the equal-moon start point $(n=0.78, \delta=0)$, the start of $\Gamma$ at $(n^*,0)$, the five equal-moon starting parameters of \code{N1}, and the initial locations of the eight singular-twist zeros build on our prior equal-moon and single-path certificates. Across all five slices, the atlas proves $10$ zeros of $\det B$ and $28$ low-order resonances ($38$ proved slice zeros in total; exact rational endpoints are archived in \code{atlas.json}).
+
+\subsection{Exact Distance Proof for the Positive-Area KAM Box Beside \texorpdfstring{$\Gamma$}{Gamma}}
+Certifying a two-dimensional box of positive area beside $\Gamma$ encountered two technical obstructions: standard cell designs suffered noise amplification up to $2^{173}$ in high-order mixed Chebyshev modes (cured by adopting the strip truncation design), and label checkers that absorbed the transverse parameter $s_2$ into scalar error bounds failed to decide $\det B$ because $B$ is a small difference of large terms (cured by propagating bivariate polynomials in $(s_1, s_2)$ throughout the twist evaluation). The resulting box \code{near\_gamma/0} spans $\delta \in [0.0994999999989,\allowbreak 0.1094999999996]$ (strictly inside its exact dyadic endpoints $[0.09949999999886\dots,\allowbreak 0.10949999999965\dots]$) with exact $(n,\delta)$-area $2251799813863/\allowbreak 112589990684262400000 \approx 2.00\times 10^{-8}$, and is certified \code{green-I} at every point.
+
+\begin{theorem}[Certified distance between \code{near\_gamma/0} and $\Gamma$]\label{thm:near-gamma}
+For every point $(n_{\mathrm{box}}, \delta)$ of \code{near\_gamma/0}, there exists at least one point $(n_\Gamma, \delta)$ on the certified curve $\Gamma$ (\code{s0}--\code{s5}) with the same mass asymmetry $\delta$, and every such point satisfies
+\[
+10^{-6} - e \;\le\; n_{\mathrm{box}} - n_\Gamma \;\le\; 3\times 10^{-6} + e,
+\]
+with $e = 10^{-14}$ by the primary exact-rational program (actual maximal deviation $1.7\times 10^{-16}$, lower edge $\approx 5\times 10^{-17}$ below $10^{-6}$) and $e = 10^{-10}$ by the independent second program (actual maximal deviation $4.3\times 10^{-11}$).
+\end{theorem}
+
+\begin{proof}
+Middle lines of the strips and of \code{near\_gamma/0} are given by exact rational polynomials $(d(s_1), n(s_1))$ with constant star mass $M=1000$ and constant total moon mass $2\times 10^{-4}$. On each strip, $\Gamma$ is the graph of a continuous function $s_2^*(s_1) \in [-1,1]$, so its coordinates differ from the middle line at the same $s_1$ by at most the strip half-widths $a$ (in $\delta$) and $h$ (in $n$). Three exact-rational steps establish the claim without assuming uniqueness of $s_1$ on $\Gamma$:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+\item \emph{Exclusion of \code{s1}--\code{s5}:} On every strip \code{s1}--\code{s5}, $16$-piece (main) and $32$-piece (second program) exact covers of $[-1,1]$ prove $\min_{[-1,1]} d_s - \abs{a} \ge 0.109967765625 > 0.1095 > \max d_{\mathrm{box}}$. Hence no point of $\Gamma$ on \code{s1}--\code{s5} attains any $\delta$ of \code{near\_gamma/0}.
+\item \emph{Global monotonicity and existence on \code{s0}:} On \code{s0}, exact covers prove $d_{\mathrm{s0}}'(s_1) \ge 0.048320679\dots > 0$ on all of $[-1,1]$, with endpoints satisfying $d_{\mathrm{s0}}(-1) + \abs{a} < \min d_{\mathrm{box}}$ and $\max d_{\mathrm{box}} < d_{\mathrm{s0}}(1) - \abs{a}$. By continuity of $s_2^*$, $\delta_\Gamma(s_1)$ attains every $\delta$ of the box at least once in $(-1,1)$, and every preimage $v$ satisfies $\abs{d_{\mathrm{s0}}(v) - d_{\mathrm{box}}(s_1)} \le \abs{a}$, confining $v$ to a short subinterval $I \subset (-1,1)$.
+\item \emph{Local curve comparison:} The main program constructs a degree-$12$ polynomial $u(s_1)$ with $d_{\mathrm{s0}}(u(s_1)) \approx d_{\mathrm{box}}(s_1)$, composes both polynomials exactly, checks strict positivity of the single-interval Taylor lower bound $\mathrm{lo} = 0.04838507\dots > 0$ of $d_{\mathrm{s0}}'$ on $I$, and converts the $\delta$-remainder plus $\abs{a}$ into an $n$-bound via division by $\mathrm{lo}$. The second program partitions the box into $128$ pieces, locates each matching bracket on \code{s0} by bisection with verified local positive slope, and applies the mean-value theorem. Both programs verify exact rational enclosures lying within $[10^{-6}-e, 3\times 10^{-6}+e]$ (actual endpoints $124999999978777563 / 125000000000000000000000$ to $3000000000073272039 / 1000000000000000000000000$ for the main program). \qedhere
+\end{enumerate}
+\end{proof}
+
+Note that the atlas archive \code{atlas.json} records $\Gamma$ on strips \code{s0}--\code{s4} (to $\delta = 0.19956$), whereas Theorem~\ref{thm:near-gamma} covers all six certified strips \code{s0}--\code{s5} (to $\delta = 0.190913$).
+
+\section{A Certified Linearly Stable Non-Borromean Brunnian Periodic Orbit}\label{sec:second-family}
+
+Numerical continuation of the period-multiplying branches born at $\theta_4$-resonances in Section~\ref{sec:periods} revealed that they meet a \emph{second} family of one-turn relative periodic orbits for $M = 1000$, separated from the main $L6a4$ family by start-state distance $0.126$ at the same parameter values. Floating-point continuation tracks $19$ points of this branch between two folds near $n \approx 0.77701$ and $n \approx 0.78419$, all with six multiplier pairs near the unit circle (numerical only). As a decisive certified existence and link test, we applied the unchanged sealed verifier \code{gp45l\_cell.cpp} at one parameter value, $n = 0.7800884837802147$, across the tiny mass-asymmetry interval $\abs{\delta} \le 10^{-14}$ ($m_{1,2} = 10^{-4}(1 \pm \delta)$).
+
+\subsection{Certified Orbit, Spectrum, and Coexistence}
+The verifier certifies a unique collision-free periodic orbit in an explicit tube (up to a shift of time and a rotation), closing after one turn in axes of rate $1/n$, with minimum pairwise inter-body distance strictly above $0.261$. Its reduced $12$-dimensional return map has six simple elliptic multiplier pairs on the unit circle with Krein signature $(-,-,-,-,-,+)$; Table~\ref{tab:second-family} records the certified Floquet angle enclosures, Krein signs, and link/separation invariants. Because the main Borromean ($L6a4$) family is also certified at $\delta = 0$ and the exact same frequency $n = 0.7800884837802147$, the two topological link invariants below prove that these are two distinct linearly stable periodic orbits at identical equal-moon parameters.
+
+\begin{table}[htbp]
+\centering
+\caption{Certified Floquet angles (in turns, $\theta_j / (2\pi)$) and comparison of the standalone non-Borromean Brunnian $w^3$ orbit ($M=1000$, $n = 0.7800884837802147$, $\abs{\delta}\le 10^{-14}$) against the main Borromean ($L6a4$) family. Scope: linear stability (level~\textbf{(a)}) only; single verifier, \code{x86\_64} single-ISA.}
+\label{tab:second-family}
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{l c c l l}
+\toprule
+\textbf{Mode $j$} & \textbf{Certified $\theta_j / (2\pi)$ ($w^3$ orbit)} & \textbf{Krein $\kappa_j$} & \textbf{Invariant} & \textbf{$w^3$ vs.\ $L6a4$} \\
+\midrule
+$1$ & $[0.0038352145,\; 0.0038352146]$ & $-1$ & Braid length (letters) & $30$ vs.\ $30$ (isotopic to $6$) \\
+$2$ & $[0.0050304811,\; 0.0050304812]$ & $-1$ & Exponent sum $e$ & $0$ vs.\ $0$ \\
+$3$ & $[0.10873947,\; 0.10873948]$     & $-1$ & Pairwise linking numbers & $(0,0,0)$ vs.\ $(0,0,0)$ \\
+$4$ & $[0.11035644,\; 0.11035645]$     & $-1$ & $\tr\rho(\beta)$ in $\SL(2,\Z)$ & $1298$ vs.\ $18$ \\
+$5$ & $[0.12373540,\; 0.12373541]$     & $-1$ & Link determinant $\abs{\tr - 2}$ & $1296 = 36^2$ vs.\ $16 = 4^2$ \\
+$6$ & $[0.28190570,\; 0.28190571]$     & $+1$ & Min.\ pairwise distance & $> 0.261$ vs.\ $\approx 0.355$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Exact Modular \texorpdfstring{$B_3 \to \SL(2,\Z)$}{B3 -> SL(2,Z)} Proof of the Non-Borromean Brunnian Link}
+In co-orbital axes of rate $1/n - 1$, the certified track-separation boxes read off the exact $30$-letter $3$-braid word $w^3$, where
+\[
+w = \sigma_1 \sigma_2 \sigma_1^{-1} \sigma_2^{-1} \sigma_1 \sigma_2^{-1} \sigma_1^{-1} \sigma_2 \sigma_1 \sigma_2^{-1} \in B_3.
+\]
+
+\begin{proposition}[Conjugacy, Brunnian property, and determinant $1296$]\label{prop:brunnian-w3}
+Let $\rho : B_3 \to \SL(2,\Z)$ be the surjective homomorphism defined on Artin generators by
+\[
+\rho(\sigma_1) = \begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}, \qquad
+\rho(\sigma_2) = \begin{pmatrix} 1 & 0 \\ -1 & 1 \end{pmatrix}.
+\]
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em,itemsep=2pt]
+\item Two braids $\beta_1, \beta_2 \in B_3$ are conjugate in $B_3$ if and only if they have the same exponent sum and $\rho(\beta_1)$, $\rho(\beta_2)$ are conjugate in $\SL(2,\Z)$.
+\item The closed $3$-braid $\widehat{w^3}$ is a pure $3$-braid with exponent sum $0$ and pairwise linking numbers $0$; hence every $2$-component sublink is the trivial $2$-component unlink.
+\item In $\SL(2,\Z)$,
+\[
+\rho(w) = \begin{pmatrix} 7 & 3 \\ 9 & 4 \end{pmatrix}, \qquad
+\rho(w^3) = \rho(w)^3 = \begin{pmatrix} 829 & 360 \\ 1080 & 469 \end{pmatrix},
+\]
+with $\tr\rho(w^3) = 1298$. Consequently the link determinant of $\widehat{w^3}$ is $\det(\widehat{w^3}) = \abs{\tr\rho(w^3) - 2} = 1296 = 36^2$. Because any trivial or split $3$-component link has determinant $0$ and the Borromean link $L6a4 = \widehat{(\sigma_1\sigma_2^{-1})^3}$ has $\tr\rho((\sigma_1\sigma_2^{-1})^3) = 18$ and determinant $16$, $\widehat{w^3}$ is a \textbf{non-Borromean Brunnian link}.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For~(i), $\rho(\sigma_1)\rho(\sigma_2)\rho(\sigma_1) = \rho(\sigma_2)\rho(\sigma_1)\rho(\sigma_2) = \bigl(\begin{smallmatrix}0 & 1\\ -1 & 0\end{smallmatrix}\bigr)$, and the kernel of $\rho: B_3 \to \SL(2,\Z)$ is generated by the central element $\Delta^4 = (\sigma_1\sigma_2)^6$, which has exponent sum $12$. Thus if $C\rho(\beta_1)C^{-1} = \rho(\beta_2)$ in $\SL(2,\Z)$, lifting $C$ to $\gamma \in B_3$ gives $\gamma\beta_1\gamma^{-1} = \beta_2 \Delta^{4k}$; matching exponent sums forces $12 k = 0$, hence $k = 0$ and $\beta_1$ is conjugate to $\beta_2$ in $B_3$. (In the certifying run, the word read from the orbit is $w^3$ itself, and our integer-matrix checker additionally handles arbitrary conjugate words by exhibiting $C \in \SL(2,\Z)$ with $C A = B C$ and $\det C = 1$.)
+
+For~(ii), direct permutation tracking shows that $w$ induces a $3$-cycle on $\{1,2,3\}$ (sending $(1,2,3) \mapsto (3,1,2)$ left-to-right), so $w^3$ induces the identity permutation and is a pure $3$-braid. The exponent sum of $w$ is $1+1-1-1+1-1-1+1+1-1 = 0$, so $w^3$ has exponent sum $0$, and deleting any one strand of $w^3$ leaves a pure $2$-braid whose exponent sum equals twice the linking number of the remaining pair---which vanishes for all three pairs $(0,0,0)$. Since every $2$-braid is determined by its exponent sum, every $2$-component sublink is trivial.
+
+For~(iii), multiplying the ten generator matrices of $w$ gives $\rho(w) = \bigl(\begin{smallmatrix}7 & 3\\ 9 & 4\end{smallmatrix}\bigr)$ with $\det = 28-27 = 1$ and $\tr = 11$. By Cayley--Hamilton, $\tr(\rho(w)^3) = 11^3 - 3\cdot 11 = 1298$ and direct multiplication yields $\rho(w)^3 = \bigl(\begin{smallmatrix}829 & 360\\ 1080 & 469\end{smallmatrix}\bigr)$. On the reduced Burau representation at $t = -1$ (which coincides with $\rho$), the Alexander--Conway determinant of the closure of a $3$-braid of exponent sum $0$ equals $\abs{\det(\rho(\beta) - I)} = \abs{2 - \tr\rho(\beta)} = \abs{1298 - 2} = 1296$. Since $1296 \notin \{0, 16\}$, the three components are genuinely linked (hence Brunnian) and non-isotopic to $L6a4$.
+\end{proof}
+
+\subsection{Explicit Scope Limits of the Non-Borromean Brunnian Orbit}
+To prevent any overclaim, we state four explicit boundaries on the $w^3$ result: (1)~only a single orbit at $n = 0.7800884837802147$ ($\abs{\delta}\le 10^{-14}$) is certified; the $19$-point branch between folds near $0.77701$ and $0.78419$ is numerical only; (2)~only level~\textbf{(a)} linear stability is claimed---although the single-program cell output indicates no order-$\le 4$ resonance and nonsingular twist, no second program has derived or audited those statements, so neither KAM tori (level~\textbf{(b)}) nor Lyapunov stability (level~\textbf{(c)}) is claimed; (3)~certification rests on one interval verifier (\code{gp45l\_cell.cpp}) on a single instruction set (\code{x86\_64}); and (4)~a comprehensive historical literature search specifically targeting Newtonian periodic orbits realizing the link $\widehat{w^3}$ has not yet been conducted beyond general $3$-braid and spatial $N$-body link databases.
+
+\section{Verification Architecture, Negative Controls, and Scope Limits}\label{sec:verification}
+
+\subsection{Fail-Closed Adversarial Negative Controls}
+Every verifier and exact-rational statement program was subjected to pre-registered fail-closed negative controls: damaged inputs that must be rejected for the exact prescribed mathematical reason by the same code path that accepts the undamaged certificate. Across the entire campaign, \textbf{zero} damaged inputs were accepted in any certifying run. Table~\ref{tab:controls} summarizes all adversarial control suites.
+
+\begin{table}[htbp]
+\centering
+\caption{Summary of fail-closed adversarial negative controls across all certified components. Every damaged input was rejected for its prescribed mathematical reason; zero damaged inputs passed.}
+\label{tab:controls}
+\small
+\begin{tabularx}{\textwidth}{P{3.6cm} c Y}
+\toprule
+\textbf{Suite} & \textbf{Refused} & \textbf{Representative damage classes tested} \\
+\midrule
+Curve $\Gamma$ (\code{gp45l\_curve}) & $35/35$ & Wrong reduced masses, broken Euler derivative identity, displaced start ($2^{-28}$), damped flow, flipped Krein sign, planar tracks, shifted strip, $c=0$, hidden order-$3$ relation with mode~$5$, gap/mirror/folded junctions, flipped braid crossing, altered source hash, negative error bound. \\
+Independent verifier (\code{indie.cpp}) & $7/7$ & Displaced start ($10^{-6}$), wrong $\mu_0$ (gross and $10^{-12}$), step defects $\times 10^{30}$, non-resonant $n$-interval, wrong modes $(4,6)$, zeroed $D^3 V$. \\
+Kolmogorov \code{M1} & $3/3 + 6/6$ & Exact Keplerian clock ($u = B e_6$), gradient projected out of $\ker B$, blurred gradient ($10^{-6}$), off-zero interval, planted resonance. \\
+Kolmogorov \code{M2} ($M=10^4$) & $18/18$ (+$26/26$) & Multipliers independent of $n$, blurred quartic error ($\times 10^{12}$), equal angles, mass-changing $s_2$, no $\det B$ sign change, bent path, plus $13$ synthetic cells ($26/26$ two-program matches). \\
+Order-$5$ twistless \code{M5} & $16/16$ & Wrong/incoherent relation, equal angles, blurred twist, shifted active $B_{jj}$ diagonal entry, mass-changing parameter, negative error bound. \\
+Branching curves \code{N1} & $14/14$ & Wrong $q$ or $p$, interfering second mode, sign-changing $B_{jj}$, non-constant masses, shifted $\delta=0$ anchor. \\
+Nine-turn orbits \code{N2} & $7/7 + 15/15$ (each) & Main $1$-turn orbit iterated $9$ times (fails prime-divisor period test), displaced start ($2^{-80}, 2^{-28}$), damped flow, flipped Krein sign, wrong masses, planar tracks, plus $15$ forged certificates per cell. \\
+Atlas \& labels (\code{A1}, \code{A2}) & $29/29 + 19/19$ (+$19/19$) & Forged labels (\code{yellow}$\to$\code{green}, \code{green}$\to$\code{red}), swapped cells, forged junctions, flat zero-area box, altered input hashes, plus $14$ line + $5$ bivariate synthetic label forgeries. \\
+Region distance \& $\max\abs{c}$ & $20/20$ & Moved ($10^{-7}$), bent ($10^{-9}$), or slanted box; wrong strip; returning curve; folded strip; changed moon/star mass; non-constant star mass $1000 s_1$; synthetic positive-slope strip with negative Taylor lower bound; doubled cubic terms. \\
+Second family ($w^3$) & $7/7$ & $L6a4$ given to $w^3$ test (trace $18\neq 1298$); $w^3$ given to $L6a4$ test; flipped crossing; alternate exponent-sum-$0$ target; displaced start; flipped Krein sign; wrong reduced masses. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Audit of Pre-Registered Predictions and Certifying Run Accounting}
+All computations followed a frozen pre-registered plan with $14$ quantitative probability-weighted predictions (\code{P1}--\code{P14}) formulated prior to certifying runs. Eleven predictions were confirmed (\code{P1} curvature $a=-0.0043651\in[-0.0055,-0.0035]$; \code{P4} only $2\theta_1=\theta_2$ among order-$\le 3$ relations on $\Gamma$; \code{P5} $\abs{c}\in[0.004,0.010]$; \code{P6} $L6a4$ along $\Gamma$; \code{P7} \code{M1} certified, angle $<10^{-3}$ confirmed numerically; \code{P8} \code{M2} certified at all five zeros; \code{P11} \code{M5} certified; and numerical confirmations \code{P3}, \code{P10}, \code{P12}, \code{P14}). Two predictions were \textbf{falsified}: \code{P2} predicted $\delta_{\max}\in[0.185, 0.200]$ whereas the certified maximum is $\delta_{\max}\approx 0.22272105$, and \code{P13} predicted nine-turn certification out to $\delta=0.1$ whereas the slow-mode complex singularity restricted certification to $\abs{\delta}\le 0.001$. One prediction (\code{P9}, $1\%$ accuracy of the \code{M3} heuristic) remains \textbf{undecided}.
+
+For full experimental transparency, $14$ finished certifying runs ended in failure (four lost without exit code on one machine and passing unchanged upon rerun; three from the first \code{M2} attempt where one cell missed its zero and a box-evaluation bug rejected another good cell; and seven where the verifier properly rejected candidate cell designs, including a close braid-track approach), and $21$ queued runs were superseded before execution ($16$ resubmitted and passed; $5$ belonging to two optional slices $n=0.782$ and $\delta=0.1$ that were omitted after the four required $M=1000$ slices passed). Every final certified statement passed a $19$-pass line-by-line mathematical audit closing every identified wording, rounding, and code-level gap.
+
+\subsection{Complete Limitations and Open Problems}
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+\item \textbf{Single instruction set for C++ verifiers:} All C++ interval cell runs (\code{gp45l\_cell.cpp}, \code{gp45l\_cell\_q.cpp}, \code{indie.cpp}) executed on \code{x86\_64} only. Pure exact-rational checks do not depend on floating-point hardware, and both the independent-verifier comparison and the \code{near\_gamma} distance check were confirmed bit-identically on \code{aarch64} and \code{x86\_64}. A full \code{aarch64} replay of the C++ interval cells remains desirable before archival release.
+\item \textbf{Single primary cell verifier:} Except at the two orbits of $\Gamma$ confirmed by \code{indie.cpp}, cell-level existence and exported error bounds derive from \code{gp45l\_cell.cpp} (and its $q$-turn adaptation).
+\item \textbf{Idealized physical model:} All theorems govern pure Newtonian point masses at the exact stated mass parameters; no claim is made regarding physical moons, extended bodies, tidal dissipation, or relativistic effects.
+\item \textbf{Open dynamical questions:} (i)~Computing the order-$5$ resonant normal-form coefficient at \code{M5-1} (Theorem~\ref{thm:main-m5}) to decide whether it exhibits higher-order Lyapunov instability; (ii)~resolving \code{M3} (R\"ussmann's second-order twist on the energy level) analytically from the sixth-order normal form rather than windowed frequency measurement; (iii)~certifying the double-degeneracy point \code{M4} via Lemma~\ref{lem:kolm}; (iv)~certifying global connectedness across distinct slices and $\Gamma$; (v)~determining Lyapunov stability outside $\Gamma$; and (vi)~certifying the continuous extent and KAM twist of the non-Borromean Brunnian $w^3$ family (Section~\ref{sec:second-family}).
+\end{enumerate}
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\end{document}
